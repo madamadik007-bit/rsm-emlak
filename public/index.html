@@ -218,7 +218,7 @@ body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .busin
 </fieldset><fieldset class="full hidden" id="housingFixtures"><legend>Teslim edilen demirbaşlar (EK-1)</legend>
 <label>Demirbaş listesi<textarea name="housingFixtureList" rows="10" aria-describedby="housingFixtureHelp"></textarea></label>
 <p class="hint" id="housingFixtureHelp">Her satıra bir demirbaş yazın. EK-1’de sağlam kalemler virgülle listelenir. Özel bir durum varsa “Evye – çizik” gibi yazın.</p>
-</fieldset><label>Elektrik sayaç endeksi <input name="electricMeter" placeholder="EK-1 / elektrik"></label><label>Su sayaç endeksi <input name="waterMeter" placeholder="EK-1 / su"></label><label>Doğalgaz sayaç endeksi <input name="gasMeter" placeholder="EK-1 / doğalgaz"></label><label>Azami kefalet tutarı (isteğe bağlı, TL) <input name="guarantorMax" type="text" inputmode="decimal" data-money-input="1" placeholder="Kefilin kendi el yazısıyla yazacağı üst sınır"></label><label>Kefalet bitiş tarihi (isteğe bağlı) <input name="guarantorEnd" type="date"><small class="hint">Kefilin sorumlu olmayı kabul ettiği dönemleri gözeterek kararlaştırın; yenileme otomatik değildir.</small></label></div><div class="summary" id="calculation"></div><div class="actions"><button type="submit">Belge paketini hazırla</button><button type="button" class="secondary" id="leaseSaveDraft">Sözleşmeyi kaydet</button><button type="button" class="secondary" id="printDoc">PDF hazırla / Yazdır</button></div></form><p id="housingDataWarnings" class="hint noprint" role="status" aria-live="polite"></p><div id="docOutput" class="document hidden"></div></div><div id="contractArchive" class="noprint" style="margin-top:20px;border-top:1px solid #dce5ee;padding-top:14px"><h3>Sözleşme Arşivi</h3><p class="hint">PDF dosyası değil, sözleşmenin düzenlenebilir bilgileri saklanır. Bir kaydı açıp değiştirebilir, yeniden PDF indirebilir veya silebilirsiniz.</p><p id="contractArchiveStatus" role="status" aria-live="polite" class="hint"></p><div id="contractArchiveList"></div></div></section></main><style>
+</fieldset><label>Elektrik sayaç endeksi <input name="electricMeter" placeholder="EK-1 / elektrik"></label><label>Su sayaç endeksi <input name="waterMeter" placeholder="EK-1 / su"></label><label>Doğalgaz sayaç endeksi <input name="gasMeter" placeholder="EK-1 / doğalgaz"></label><label>Azami kefalet tutarı (isteğe bağlı, TL) <input name="guarantorMax" type="text" inputmode="decimal" data-money-input="1" placeholder="Kefilin kendi el yazısıyla yazacağı üst sınır"></label><label>Kefalet bitiş tarihi (isteğe bağlı) <input name="guarantorEnd" type="date"><small class="hint">Kefilin sorumlu olmayı kabul ettiği dönemleri gözeterek kararlaştırın; yenileme otomatik değildir.</small></label></div><div class="summary" id="calculation"></div><div class="actions"><button type="submit">Belge paketini hazırla</button><button type="button" class="secondary" id="leaseSaveDraft">Sözleşmeyi kaydet</button><button type="button" class="secondary" id="printDoc">PDF hazırla / Yazdır</button></div></form><p id="housingDataWarnings" class="hint noprint" role="status" aria-live="polite"></p><div id="docOutput" class="document hidden"></div></div><div id="contractArchive" class="noprint" style="margin-top:20px;border-top:1px solid #dce5ee;padding-top:14px"><h3>Sözleşme Arşivi</h3><p class="hint">Kaydettiğiniz sözleşmeleri arşivden doğrudan PDF olarak indirebilir veya düzenleyebilirsiniz.</p><p id="contractArchiveStatus" role="status" aria-live="polite" class="hint"></p><div id="contractArchiveList"></div></div></section></main><style>
 .document-print-only{display:none}
 @media print{body.printing-document>*:not(.document-print-only){display:none!important}body.printing-document .document-print-only{display:block!important;margin:0;padding:0;color:#111;font:12pt/1.5 Arial,sans-serif;white-space:normal}body.printing-document .document-print-only h1{font-size:17pt;text-align:center}body.printing-document .document-print-only div{overflow-wrap:anywhere} @page{size:A4;margin:0} @page documentPage{size:A4;margin:17mm} body.printing-document .document-print-only{page:documentPage} .document-text p{margin:0 0 8pt;orphans:3;widows:3} .document-text h2,.document-print-only h2{font-size:12pt;margin:12pt 0 5pt;break-after:avoid}.document-text .document-field{margin:0 0 5pt;break-inside:avoid}.document-signatures{break-inside:avoid;margin:12pt 0}.document-signature{break-inside:avoid;padding:6pt 0 32pt}.document-notes{white-space:pre-wrap}.document-text p{text-align:left}}
 </style><script>window.addEventListener('unhandledrejection',e=>{document.getElementById('storageStatus').textContent='İşlem tamamlanamadı: '+(e.reason?.message||'Bağlantıyı kontrol edin.');});
@@ -706,6 +706,14 @@ function canExportContract(kind,status){
  status.textContent='PDF için seçili kefillerin T.C. kimlik numarası, telefon ve tebligat adresini tamamlayın.';
  return false;
 }
+function prepareContractForExport(kind,status){
+ const output=prepareContract(kind);
+ if(!output){
+  status.textContent='PDF hazırlanamadı. Formdaki uyarıları kontrol edin.';
+  return null;
+ }
+ return canExportContract(kind,status)?output:null;
+}
 
 function savedContractPdfFilename(x){
  const variant=x.fields?.businessTenantType;
@@ -754,8 +762,8 @@ async function downloadSavedContractPdf(record,status,{print=false,printWindow=n
 async function openLeasePrint(){
  if(contractPdfBusy)return;
  const status=$('leasePdfStatus');
- const output=prepareContract('lease');
- if(!output||!canExportContract('lease',status))return;
+ const output=prepareContractForExport('lease',status);
+ if(!output)return;
  const printWindow=window.open('about:blank','_blank');
  if(printWindow){printWindow.opener=null;printWindow.document.title='RSM Emlak · PDF hazırlanıyor';}
  contractPdfBusy=true;
@@ -804,9 +812,9 @@ for(const kind of ['lease','sale']){
  status.className='hint noprint';print.parentElement.after(status);
  button.onclick=async()=>{
   if(contractPdfBusy)return;
-  contractPdfBusy=true;button.disabled=true;status.textContent='Son düzenlenen sözleşme kontrol ediliyor…';
+  contractPdfBusy=true;button.disabled=true;status.textContent='Sözleşme hazırlanıyor…';
   try{
-   const output=prepareContract(kind);if(!output||!canExportContract(kind,status))return;
+   const output=prepareContractForExport(kind,status);if(!output)return;
    if(!await saveContractDraft(kind,{automatic:true,renderedHtml:output.innerHTML})){
     status.textContent='PDF indirilmedi: sözleşme kaydı doğrulanamadı.';
     return;
