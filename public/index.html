@@ -70,6 +70,15 @@
 .rsm-bono-signline{position:absolute;bottom:0;left:0;right:12pt;border-bottom:.55pt solid #111;height:1pt}
 .rsm-bono-party-kefil .rsm-bono-signline{right:0}
 .rsm-bono-overflow{outline:2pt solid #a00}
+.rsm-bono-flow .rsm-bono-paper{display:flex;flex-direction:column;height:auto;min-height:257pt;padding:9pt 10pt 10pt}
+.rsm-bono-flow :is(.rsm-bono-header,.rsm-bono-statement,.rsm-bono-issue,.rsm-bono-divider,.rsm-bono-parties,.rsm-bono-signline){position:static}
+.rsm-bono-flow .rsm-bono-header{min-height:31.25pt;margin-bottom:2pt}
+.rsm-bono-flow .rsm-bono-statement{min-height:68pt;overflow-wrap:anywhere}
+.rsm-bono-flow .rsm-bono-issue{margin:4pt 0 3pt}
+.rsm-bono-flow .rsm-bono-parties{flex:1}
+.rsm-bono-flow .rsm-bono-party{display:flex;flex-direction:column}
+.rsm-bono-flow .rsm-bono-signline{height:auto;min-height:8pt;margin-top:auto}
+.rsm-bono-flow .rsm-bono-party-borclu .rsm-bono-signline{margin-right:12pt}
 @media print{
  .packet-page.packet-note-sheet:not(:has(.packet-count)){padding:25pt 21pt!important}
  .rsm-bono,.rsm-bono *{color:#000!important}
@@ -432,7 +441,7 @@ const BUSINESS_GUARANTEE_MONTHS=3; // TBK 342, checked 2026-11-05. Change only i
 
 // Ayrı kira güvencesi bonosu; senetteki aval kira sözleşmesindeki TBK 583 kefaletinin yerine geçmez.
 function buildApprovedBonoSlip(info,blank=false){
- const {ownerName,issuerName,printAmount,dueDate,noteDate,t,avalist,jurisdiction='Konya',isLease=false}=info;
+ const {ownerName,issuerName,printAmount,amountInWords,dueDate,noteDate,t,avalist,jurisdiction='Konya',isLease=false}=info;
  const safe=v=>escape(String(v??''));
  const textVal=(value,blank)=>blank?'':(value||'');
  const word=(value)=>value?'<strong>'+safe(value)+'</strong>':'';
@@ -449,7 +458,7 @@ function buildApprovedBonoSlip(info,blank=false){
   const baseText='İşbu emre muharrer senedimin mukabilinde ';
   const payBody=blank?'____________':word(pay);
   const creditorBody=blank?'____________________':word(landlord);
-  const amtBody=blank?'___________________________':word(amountText);
+  const amtBody=blank?'___________________________':word(amountInWords);
   const place=blank?'____________________':word(city);
   const reason=blank?'Bedeli ................................ karşılığıdır.':
     isLease?'Bedeli kira güvencesi karşılığıdır.':'Bedeli ................................ karşılığıdır.';
@@ -457,7 +466,7 @@ function buildApprovedBonoSlip(info,blank=false){
    ' ödeyeceğim. '+reason+' İşbu bono vadesinde ödenmediği takdirde ihtilaf vukuunda '+place+
    ' mahkeme ve icra daireleri yetkili olacaktır.';
 
-  return '<div class="rsm-bono"><div class="rsm-bono-paper">'+
+  return '<div class="rsm-bono rsm-bono-flow"><div class="rsm-bono-paper">'+
    '<div class="rsm-bono-header">'+header('Ödeme Tarihi',pay)+header('Türk Lirası',amountText)+header('No','')+'</div>'+
    '<div class="rsm-bono-statement">'+body+'</div>'+
    '<div class="rsm-bono-issue">Düzenleme Tarihi: '+(issueDate?safe(issueDate):'..................')+' &nbsp; Düzenleme Yeri: '+(blank?'..................':safe(jurisdiction))+'</div>'+
@@ -839,8 +848,16 @@ function renderStandaloneNotePeople(){
  }
 }
 function standaloneNoteAutoFill(role,id){
- const entry=person(id);if(!entry)return;
  const f=standaloneNoteForm;
+ const entry=person(id);
+ if(!entry){
+  if(role==='aval'){
+   f.elements.avalName.value='';
+   f.elements.avalTc.value='';
+   f.elements.avalAddress.value='';
+  }
+  return;
+ }
  if(role==='creditor')f.elements.creditorName.value=entry.name||'';
  if(role==='debtor'){
   f.elements.debtorName.value=entry.name||'';
@@ -865,26 +882,46 @@ for(const role of ['creditor','debtor','aval'])
  standaloneNoteForm.elements[role+'Id'].addEventListener('change',e=>standaloneNoteAutoFill(role,e.target.value));
 standaloneNoteForm.elements.mode.addEventListener('change',updateStandaloneNoteMode);
 function prepareStandaloneNote(){
- const f=standaloneNoteForm;
+ const f=standaloneNoteForm,status=$('standaloneNoteStatus'),output=$('standaloneNoteOutput');
+ output.replaceChildren();
+ output.classList.add('hidden');
  updateStandaloneNoteMode();
  if(!f.reportValidity())return null;
  const d=formData(f),blank=d.mode==='blank',copies=Number(d.count)||1;
- const amount=parseTL(d.amount);
- if(copies<1||copies>3){$('standaloneNoteStatus').textContent='En fazla üç senet seçilebilir.';return null;}
- if(!blank&&amount<=0){$('standaloneNoteStatus').textContent='Geçerli bir senet bedeli giriniz.';return null;}
+ const displayAmount=parseTL(d.amount).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const [lira,kurus]=displayAmount.replaceAll('.','').split(',').map(Number);
+ if(copies<1||copies>3){status.textContent='En fazla üç senet seçilebilir.';return null;}
+ if(!blank&&(!Number.isFinite(lira)||displayAmount.startsWith('-')||lira>=1e12||(lira===0&&kurus===0))){
+  status.textContent='Senet bedeli 0,01 TL ile 999.999.999.999,99 TL arasında olmalıdır.';return null;
+ }
+ const amountInWords=blank?'':[
+  lira>0?words(lira)+' Türk Lirasını':'',kurus>0?words(kurus)+' Kuruşu':''
+ ].filter(Boolean).join(' ve ');
  const t={name:d.debtorName?.trim()||'',tc:d.debtorTc?.trim()||'',address:d.debtorAddress?.trim()||'',phone:d.debtorPhone?.trim()||''};
  const avalist=(d.avalName||d.avalTc||d.avalAddress)?{name:d.avalName||'',tc:d.avalTc||'',address:d.avalAddress||''}:null;
  const note=buildApprovedBonoSlip({
   ownerName:d.creditorName?.trim()||'',issuerName:t.name,t,avalist,
-  printAmount:blank?'':money(amount)+' ('+words(amount)+' Türk Lirası)',
+  printAmount:blank?'':displayAmount+' TL',amountInWords,
   noteDate:d.issueDate?packDate(d.issueDate):'',dueDate:d.dueDate?packDate(d.dueDate):'..... / ..... / 20.....',
   jurisdiction:'Konya'
  },blank);
- const output=$('standaloneNoteOutput');
- output.innerHTML=packetPage('<div class="rsm-bono-sheet">'+Array.from({length:copies},()=>note).join('')+'</div>');
- output.firstElementChild.classList.add('packet-note-sheet');
  output.classList.remove('hidden');
- $('standaloneNoteStatus').textContent=(blank?'Boş':'Doldurulmuş')+' senet hazır: '+copies+' adet. Düzenleme tarihi, vade ve tutarı imzadan önce kontrol edin.';
+ function addPage(){
+  output.insertAdjacentHTML('beforeend',packetPage('<div class="rsm-bono-sheet"></div>'));
+  output.lastElementChild.classList.add('packet-note-sheet');
+  return output.lastElementChild.querySelector('.rsm-bono-sheet');
+ }
+ let sheet=addPage();
+ for(let i=0;i<copies;i++){
+  sheet.insertAdjacentHTML('beforeend',note);
+  if(sheet.scrollHeight<=sheet.clientHeight+1)continue;
+  const slip=sheet.lastElementChild;
+  if(sheet.childElementCount>1){sheet=addPage();sheet.append(slip);}
+  if(sheet.scrollHeight<=sheet.clientHeight+1)continue;
+  output.replaceChildren();output.classList.add('hidden');
+  status.textContent='Senet A4 sayfaya sığmıyor. Uzun ad, unvan ve adresleri kontrol edin.';return null;
+ }
+ status.textContent=(blank?'Boş':'Doldurulmuş')+' senet hazır: '+copies+' adet. Düzenleme tarihi, vade ve tutarı imzadan önce kontrol edin.';
  return output;
 }
 standaloneNoteForm.onsubmit=e=>{e.preventDefault();prepareStandaloneNote();};
@@ -902,12 +939,14 @@ $('standaloneNotePdf').onclick=async()=>{
  if(contractPdfBusy)return;
  const output=prepareStandaloneNote();if(!output)return;
  const button=$('standaloneNotePdf'),status=$('standaloneNoteStatus');
+ const snapshot=output.cloneNode(true);
+ const fields=standaloneNoteForm.elements;
+ const filename='RSM-EMLAK-Senet-'+(fields.mode.value==='blank'?'Bos-':'')+fields.count.value+'-Adet-'+new Date().toISOString().replace(/[-:.TZ]/g,'')+'.pdf';
  contractPdfBusy=true;button.disabled=true;
  status.textContent='PDF hazırlanıyor…';
  try{
   await loadContractPdf();
-  const filename='RSM-EMLAK-Senet-'+(standaloneNoteForm.elements.mode.value==='blank'?'Bos-':'')+standaloneNoteForm.elements.count.value+'-Adet-'+new Date().toISOString().replace(/[-:.TZ]/g,'')+'.pdf';
-  const file=await window.downloadContractPdf(output,filename,text=>status.textContent=text);
+  const file=await window.downloadContractPdf(snapshot,filename,text=>status.textContent=text);
   if(file){const link=document.createElement('a');link.href=file.url;link.download=file.filename;link.textContent='PDF dosyasını indir';link.style.display='block';status.append(link);}
  }catch(err){status.textContent='PDF indirilemedi: '+err.message;}
  finally{contractPdfBusy=false;button.disabled=false;}
