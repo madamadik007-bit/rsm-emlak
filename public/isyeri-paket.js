@@ -10,7 +10,7 @@ const BUSINESS_LEASE_ARTICLES = [
  "Ortak Alanlar: Kiracı ortak alanları yönetim planına uygun kullanır; diğer kullanıcıların haklarını ihlal etmez.",
  "Uygulanacak Hukuk: Bu sözleşmede düzenlenmeyen hususlarda 6098 sayılı TBK ve ilgili mevzuat uygulanır.",
  "Kira ve Ödeme: Aylık kira bedeli yukarıda belirtilen tutardır ve her ayın belirlenen gününde kiraya verenin IBAN numaralı hesabına yatırılır. Ödeme dekontu açıklamasına iş yeri adresi yazılır.",
- "KDV ve Stopaj: Kira bedeline ait KDV ve stopaj yükümlülükleri yukarıdaki seçime göre uygulanır. Stopaj kesintisi yapılacaksa kiracı, kesintiyi mevzuata uygun beyan ve ödeyerek makbuz/belge sunar; yasal kesinti sonrası kalan tutar kira borcunu ödenmiş kılar.",
+ "KDV ve Stopaj: Kira bedeline ait KDV ve stopaj yükümlülükleri tarafların vergi statüsü ve yukarıdaki seçime göre yürürlükteki mevzuat çerçevesinde yerine getirilir. Stopaj kesintisi yapılması hâlinde kiracı, kesintiyi süresinde beyan edip öder ve ödeme belgesini kiraya verene sunar.",
  "Kira Artışı: Yenilenen kira dönemlerinde artış, TBK m. 344 ve yürürlükteki emredici sınırlara göre yapılır.",
  "Depozito: Kiracı, yukarıda belirtilen depozitoyu kira başlangıcında öder. Depozito, banka hesabına yatırılır ve TBK m. 342 gereği üç aylık kira bedelini aşamaz. Kira sonunda zarar ve borç yoksa faiziyle iade edilir.",
  "Bono: Taraflarca teminat olarak bono düzenlenecekse bono tutarı, depozito ile birlikte TBK m. 342 sınırını (üç aylık kira) aşamaz. Aynı borç için mükerrer tahsilat yapılamaz. Bono, kira sözleşmesine bağlı teminat niteliğindedir.",
@@ -33,7 +33,7 @@ const BUSINESS_LEASE_ARTICLES = [
  "Yürürlük ve Nüshalar: Sözleşme taraflarca imzalanarak yürürlüğe girer; kiraya veren, kiracı ve kefil için üç nüsha düzenlenir."
 ];
 
-function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,aval,rent,deposit,tax,packDate,textWords,money,words,escape}){
+function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,aval,rent,prepaidRent=0,deposit,tax,packDate,textWords,money,words,escape}){
  const company=d.businessTenantType==='company';
  const variant=company?'Şirket':'Şahıs';
  const address=[property.city,property.district,property.address].filter(Boolean).join(' / ');
@@ -107,6 +107,7 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   ['Kiralananın açık adresi',address],['Kullanım amacı ve faaliyet konusu',d.activity],
   ...(d.permitNote?[['Ruhsat / faaliyet açıklaması',d.permitNote]]:[]),
   ['Aylık kira bedeli',textWords(rent)+rentType],
+  ...(prepaidRent>0?[['Peşin alınan toplam kira',textWords(prepaidRent)+(d.rentBasis==='net'?' · Net':d.rentBasis==='gross'?' · Brüt':'')]]:[]),
   ...(taxDetails?[['KDV / Stopaj',taxDetails]]:[]),
   ['Kira ödeme günü',leasePaymentText(d)+(d.iban?' · IBAN: '+d.iban:'')],
   ['Kira artış oranı','TÜFE 12 aylık ortalamalara göre değişim oranı (TBK m. 344)'],
