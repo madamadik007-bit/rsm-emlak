@@ -205,7 +205,7 @@ body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .busin
 <details class="full"><summary>Tebligat adresi (isteğe bağlı)</summary>
 <label>Şirket tebligat adresi <textarea name="companyAddress" maxlength="350"></textarea></label></details>
 </fieldset></fieldset><div class="full"><b>Müşterek ve müteselsil kefiller</b><div id="guarantorRows"></div><button type="button" class="secondary" id="addGuarantor">+ Kefil ekle</button><p class="hint">Kefilleri Kişiler bölümünde kaydettikten sonra buradan seçebilirsiniz. Aynı kişi iki kez seçilemez.</p></div><label>İmzalanma tarihi <input name="contractDate" type="date" required><small class="hint"><span id="leaseDateHelp">Sözleşmenin imzalandığı gün.</span></small></label><label>Kira başlangıcı <input name="start" type="date" required></label><label>Aylık kira (TL) <input name="rent" type="text" inputmode="decimal" data-money-input="1" placeholder="Örn. 20.000" required></label><label>Depozito tutarı (TL) <input name="deposit" type="text" inputmode="decimal" data-money-input="1" value="0"><small class="hint" id="leaseDepositHint">Boş veya 0 ise depozito bilgisi belgeye eklenmez. Tutar girilmesi ödeme yapıldığını göstermez.</small></label><div id="businessOptions" class="full hidden"><h3>İşyeri sözleşmesine özel bilgiler</h3><div class="grid">
-<label class="full">İşyerinin faaliyet konusu <input name="activity" placeholder="Örn. Depo, atölye, mağaza"></label>
+<label class="full">Peşin alınan toplam kira (TL) (varsa) <input name="prepaidRent" type="text" inputmode="decimal" data-money-input="1" placeholder="Örn. 800.000"><small class="hint">Peşin kira tahsil edildiyse toplam tutarı girin. Aylık kira alanına aylık kira bedeli yazılmaya devam edilir; Madde 12 peşin tutarı esas alır.</small></label><label class="full">İşyerinin faaliyet konusu <input name="activity" placeholder="Örn. Depo, atölye, mağaza"></label>
 <label>Kira süresi (yıl) <input name="businessYears" type="number" min="1" max="99" step="1" value="1" required></label>
 <details class="full"><summary>KDV, stopaj, sigorta ve ruhsat bilgileri</summary><div class="grid">
 <label>Kiraya verenin vergi durumu <select name="ownerTax"><option value="unknown">Henüz teyit edilmedi</option><option value="personal">Gerçek kişi – şahsi malvarlığı</option><option value="enterprise">Şirket/işletme aktifindeki taşınmaz</option><option value="other">Diğer – özel durum</option></select></label>
@@ -322,15 +322,21 @@ function openRecordEditor(kind,p){
  f.scrollIntoView({behavior:'smooth',block:'start'});f.elements.namedItem(kind==='person'?'name':'title').focus({preventScroll:true});
 }
 $('peopleList').onclick=e=>recordAction(e,'person');$('propertyList').onclick=e=>recordAction(e,'property');
-function toggleSpouse(){const f=$('peopleForm'),isSpouse=[...f.querySelectorAll('[name="roles"]:checked')].some(x=>x.value==='Eş');$('spouseRelation').classList.toggle('hidden',!isSpouse);if(!isSpouse)f.elements.spouse.value=''}$('roleChoices').addEventListener('change',toggleSpouse);$('addGuarantor').onclick=()=>{guarantors.push('');refreshGuarantor()};$('guarantorRows').onclick=e=>{const b=e.target.closest('[data-remove-guarantor]');if(!b)return;guarantors.splice(Number(b.dataset.removeGuarantor),1);refreshGuarantor()};const cf=$('contractForm');cf.elements.start.onchange=()=>{updateCalculation()};cf.elements.rent.oninput=updateCalculation;cf.elements.deposit.oninput=updateCalculation;cf.elements.property.onchange=changeLeaseProperty;cf.elements.tenant.onchange=updateCalculation;for(const el of cf.querySelectorAll('[name="ownerTax"],[name="tenantStopaj"],[name="rentBasis"]'))el.addEventListener('change',updateCalculation);// Koşullu vergi bilgilendirmesi; gerçek stopaj yükümlülüğünü tarafların beyanı belirler.
-function leaseTaxInfo(d,rent){
+function toggleSpouse(){const f=$('peopleForm'),isSpouse=[...f.querySelectorAll('[name="roles"]:checked')].some(x=>x.value==='Eş');$('spouseRelation').classList.toggle('hidden',!isSpouse);if(!isSpouse)f.elements.spouse.value=''}$('roleChoices').addEventListener('change',toggleSpouse);$('addGuarantor').onclick=()=>{guarantors.push('');refreshGuarantor()};$('guarantorRows').onclick=e=>{const b=e.target.closest('[data-remove-guarantor]');if(!b)return;guarantors.splice(Number(b.dataset.removeGuarantor),1);refreshGuarantor()};const cf=$('contractForm');cf.elements.start.onchange=()=>{updateCalculation()};cf.elements.rent.oninput=updateCalculation;cf.elements.prepaidRent.oninput=updateCalculation;cf.elements.deposit.oninput=updateCalculation;cf.elements.property.onchange=changeLeaseProperty;cf.elements.tenant.onchange=updateCalculation;for(const el of cf.querySelectorAll('[name="ownerTax"],[name="tenantStopaj"],[name="rentBasis"]'))el.addEventListener('change',updateCalculation);// Koşullu vergi bilgilendirmesi; gerçek stopaj yükümlülüğünü tarafların beyanı belirler.
+function leaseTaxInfo(d,rent,prepaidRent=0){
  const owner=d.ownerTax||'unknown',tenant=d.tenantStopaj||'unknown',basis=d.rentBasis||'unknown';
+ const prepaid=Number(prepaidRent)||parseTL(d.prepaidRent)||0;
+ const amount=prepaid>0?prepaid:rent;
  if(owner==='enterprise')return {info:'İşletme/şirket aktifindeki taşınmaz: kira stopajı hesaplanmaz; fatura ve KDV ayrıca değerlendirilir.',clause:'Kiraya veren, taşınmazın ticari/kurumsal işletme aktifinde kayıtlı olduğunu belirtmiştir. Gelir vergisi stopajı hesaplanmaz; fatura ve KDV yükümlülükleri ilgili mevzuata tabidir.'};
  if(owner==='personal'&&tenant==='no')return {info:'Kiracı stopaj yükümlüsü olmadığını beyan etti; stopaj hesaplanmaz.',clause:'Kiraya verenin şahsi malvarlığına ait taşınmaz bakımından kiracı, stopaj mükellefiyeti bulunmadığını beyan etmiştir. Mevzuattan doğan diğer vergiler saklıdır.'};
  if(owner==='personal'&&tenant==='yes'&&basis!=='unknown'){
- const gross=basis==='net'?rent/0.80:rent, tax=gross*0.20, net=gross-tax;
- const part='Brüt: '+money(gross)+', net: '+money(net)+', %20 stopaj: '+money(tax)+'.';
- return {info:part,clause:'Kiraya verenin şahsi malvarlığındaki işyerinin kirası '+(basis==='net'?'net':'brüt')+' olarak belirlenmiştir. %20 stopaj esasına göre örnek aylık hesap: '+part+' Vergi kesintisi, beyan ve ödeme yükümlülüğü mevzuata göre değerlendirilir; taraflar mali müşavirle teyit eder.'};
+  const gross=basis==='net'?amount/0.80:amount,tax=gross*0.20,net=gross-tax;
+  const period=prepaid>0?'peşin kira toplamı':'aylık';
+  const part=(prepaid>0?'Peşin toplam':'Aylık')+' brüt: '+money(gross)+', net: '+money(net)+', %20 stopaj: '+money(tax)+'.';
+  const netClause=basis==='net'?(prepaid>0
+   ?' Kiraya veren, peşin kira bedeli olarak net '+money(amount)+' alacaktır. Mevzuat gereği yapılması gereken her türlü stopaj ve benzeri kesintiler kiracıya aittir; kesinti tutarı peşin net kira bedeline eklenerek ödenir.'
+   :' Kiraya veren her ay net '+money(amount)+' alacaktır. Mevzuat gereği yapılması gereken her türlü stopaj ve benzeri kesintiler kiracıya aittir; kesinti tutarı net kira bedeline eklenerek ödenir.'):'';
+  return {info:part,clause:'Kiraya verenin şahsi malvarlığındaki işyerinin kirası '+(basis==='net'?'net':'brüt')+' olarak belirlenmiştir. %20 stopaj esasına göre '+period+' hesap: '+part+' Vergi kesintisi, beyan ve ödeme yükümlülüğü mevzuata göre değerlendirilir; taraflar mali müşavirle teyit eder.'+netClause};
  }
  return {info:'Stopaj durumu veya net/brüt kira belirlenmedi; tutar hesaplanmadı. Mali müşavir teyidi gerekir.',clause:'İşyeri kira ödemelerinde stopaj yükümlülüğü, kiraya verenin ve kiracının vergi statüsüne göre ayrıca değerlendirilir. Net/brüt ve vergi tutarı belirlenmedikçe herhangi bir kesinti hesaplanmaz.'};
 }
@@ -339,7 +345,7 @@ function businessSecurityAmounts(rent,deposit){
  return {limit:limitCents/100,noteAmount:Math.max(0,limitCents-Math.round(deposit*100))/100};
 }
 function updateCalculation(){
- const amount=parseTL(cf.elements.rent.value)||0,deposit=parseTL(cf.elements.deposit.value)||0,isBusiness=cf.elements.type.value==='İşyeri';
+ const amount=parseTL(cf.elements.rent.value)||0,prepaidRent=parseTL(cf.elements.prepaidRent.value)||0,deposit=parseTL(cf.elements.deposit.value)||0,isBusiness=cf.elements.type.value==='İşyeri';
  let summary='<b>Aylık kira:</b> '+money(amount)+' ('+words(amount)+' Türk Lirası)';
  const avalOptions=$('leaseAvalOptions');
  if(isBusiness){
@@ -354,8 +360,8 @@ function updateCalculation(){
   }
   const {ownerTax,tenantStopaj,rentBasis}=cf.elements;
   if([ownerTax,tenantStopaj,rentBasis].some(field=>field.value!=='unknown')){
-   const tax=leaseTaxInfo({ownerTax:ownerTax.value,tenantStopaj:tenantStopaj.value,rentBasis:rentBasis.value},amount);
-   summary+='<br><b>İşyeri stopajı:</b> '+escape(tax.info);
+   const tax=leaseTaxInfo({ownerTax:ownerTax.value,tenantStopaj:tenantStopaj.value,rentBasis:rentBasis.value,prepaidRent:cf.elements.prepaidRent.value},amount,prepaidRent);
+   summary+='<br><b>İşyeri stopajı:</b> '+escape(tax.info);if(prepaidRent>0)summary+='<br><b>Peşin alınan toplam kira:</b> '+money(prepaidRent);
   }
  }else{
   cf.elements.aval.disabled=false;
@@ -498,12 +504,12 @@ function generateBusinessLease(){
  if(!p||!l||!t?.name||!d.contractDate||!d.start){
   alert('Taşınmaz, taraf bilgileri, imza tarihi ve kira başlangıcını tamamlayınız.');return;
  }
- const rent=parseTL(d.rent),deposit=parseTL(d.deposit);
+ const rent=parseTL(d.rent),prepaidRent=parseTL(d.prepaidRent),deposit=parseTL(d.deposit);
  const {limit,noteAmount}=businessSecurityAmounts(rent,deposit);
  if(rent<=0||deposit<0||deposit>limit){alert('Aylık kira pozitif olmalı ve depozito, üç aylık kira tutarını aşmamalıdır.');return;}
  const note=noteAmount>0?{amount:noteAmount,date:d.contractDate,city:p.city||'________________'}:null;
  const gs=guarantors.filter(Boolean).map(person).filter(Boolean);
- const tax=leaseTaxInfo(d,rent);
+ const tax=leaseTaxInfo(d,rent,prepaidRent);
  d.guaranteeAmount=parseTL(d.guarantorMax);
  if(gs.length&&d.guarantorMax?.trim()&&d.guaranteeAmount<=0){
   alert('Azami kefalet tutarı sıfırdan büyük olmalı veya alan boş bırakılmalıdır.');return;
@@ -515,7 +521,7 @@ function generateBusinessLease(){
  };
  try{
   renderBusinessLease({output,d,property:p,landlord:l,tenant:t,guarantors:gs,note,
-   aval:note?person(d.aval):null,rent,deposit,tax,packDate,textWords:businessAmountInWords,money,words,escape});
+   aval:note?person(d.aval):null,rent,prepaidRent,deposit,tax,packDate,textWords:businessAmountInWords,money,words,escape});
  }catch(error){
   output.replaceChildren();output.classList.add('hidden');alert(error.message);
  }
