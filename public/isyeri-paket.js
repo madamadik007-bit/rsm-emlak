@@ -102,6 +102,7 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   ['Kira artış oranı','TÜFE 12 aylık ortalamalara göre değişim oranı (TBK m. 344)'],
   ['Kira süresi',packDate(d.start)+' – '+packDate(end.toISOString().slice(0,10))+' ('+duration+' yıl)'],
   ...(dask?[['DASK poliçe no',dask]]:[]),
+  ...(d.prepaid12?[['12 aylık peşin kira bedeli',textWords(rent*12)]]:[]),
   ['Teslim edilen demirbaşlar','EK-1 Demirbaş ve Sayaç Teslim Tutanağı']
  ];
 
@@ -119,7 +120,8 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  articles[22]='Uzama ve Fesih: Kiracı, belirli sürenin bitiminden en az 15 gün önce yazılı bildirimde bulunmadıkça sözleşme aynı koşullarla bir yıl uzar. Kiraya veren, yalnız sözleşme süresinin bitimine dayanarak sözleşmeyi sona erdiremez. TBK m. 347, 348 ve 350 hükümleri saklıdır.';
  articles[31]='Yürürlük ve Nüshalar: Sözleşme taraflarca imzalanarak yürürlüğe girer. Kiraya veren, kiracı ve varsa her kefil için birer nüsha düzenlenir.';
  if(company)articles.splice(16,0,'Temsil ve Yetki: Şirket adına imza atan kişi temsil yetkisini beyan eder. Kiracı, geçerli imza sirkülerini veya yetkiyi gösteren belgeyi kiraya verene sunar. Yetkisiz temsil hâlinde TBK m. 46 ve 47 uygulanır.');
- if(d.extra&&d.extra.trim())articles.push('Ek Özel Şartlar: '+d.extra.trim());
+ if(d.prepaid12)articles.push('Peşin Kira: Kiracı, 12 aylık kira bedeli olan '+textWords(rent*12)+' tutarını sözleşme imza tarihinde peşin olarak ödemeyi kabul eder.');
+  if(d.extra&&d.extra.trim())articles.push('Ek Özel Şartlar: '+d.extra.trim());
  const numbered=articles.map((article,i)=>paragraph('Madde '+(i+1)+' - '+article));
  const surety=guarantors.map(g=>[
   heading('KEFALET BEYANI · '+g.name),
