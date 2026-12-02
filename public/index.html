@@ -143,7 +143,7 @@ body.printing-contract #contractPrintOnly{display:block!important;margin:0!impor
 #contractPrintOnly #saleOutput .sale-sig strong,#contractPrintOnly #saleOutput .sale-sig-id,#contractPrintOnly #saleOutput .sale-sig-line{font-size:12pt!important;white-space:normal}
 #contractPrintOnly h3{break-after:avoid}
 }
-</style><script defer src="/konut-paket.js?v=11"></script><script defer src="/isyeri-paket.js?v=4"></script><style>
+</style><script defer src="/konut-paket.js?v=11"></script><script defer src="/isyeri-paket.js?v=5"></script><style>
 .packet-page.housing-sheet{position:relative;display:block;box-sizing:border-box;width:595.276pt!important;height:841.89pt!important;min-height:0!important;padding:0!important;border:0;max-width:none!important;overflow:hidden}
 .packet-page.housing-sheet.housing-note{width:841.89pt!important;height:595.276pt!important;page:housingNote}
 body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .business-note-info{display:none}
@@ -204,6 +204,7 @@ body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .busin
 </fieldset></fieldset><div class="full"><b>Müşterek ve müteselsil kefiller</b><div id="guarantorRows"></div><button type="button" class="secondary" id="addGuarantor">+ Kefil ekle</button><p class="hint">Kefilleri Kişiler bölümünde kaydettikten sonra buradan seçebilirsiniz. Aynı kişi iki kez seçilemez.</p></div><label>İmzalanma tarihi <input name="contractDate" type="date" required><small class="hint"><span id="leaseDateHelp">Sözleşmenin imzalandığı gün.</span></small></label><label class="hidden">Kira başlangıcı <input name="start" type="date"></label><label>Aylık kira (TL) <input name="rent" type="text" inputmode="decimal" data-money-input="1" placeholder="Örn. 20.000" required></label><label>Depozito tutarı (TL) <input name="deposit" type="text" inputmode="decimal" data-money-input="1" value="0"><small class="hint" id="leaseDepositHint">Boş veya 0 ise depozito bilgisi belgeye eklenmez. Tutar girilmesi ödeme yapıldığını göstermez.</small></label><div id="businessOptions" class="full hidden"><h3>İş yeri bilgileri</h3><div class="grid">
 <label class="full">İşyerinin faaliyet konusu <input name="activity" placeholder="Örn. Depo, atölye, mağaza"></label>
 <label>Kira süresi (yıl) <input name="businessYears" type="number" min="1" max="99" step="1" value="1" required></label>
+<label class="inline full"><input type="checkbox" name="prepaid12" value="yes"> 12 aylık kira peşin ödenecek</label><small class="hint full">İşaretlendiğinde aylık kira otomatik olarak 12 ile çarpılır; tutarı elle girmeniz gerekmez.</small>
 <label class="full">Ek özel şart (isteğe bağlı) <textarea name="extra" rows="3" maxlength="2000" placeholder="Yalnızca bu kiralamaya özgü ek bir şart varsa yazın."></textarea><small class="hint">Boş bırakılırsa sözleşmeye ek madde eklenmez.</small></label>
 </div></div><label class="full">Kira ödeme günü<select name="paymentDay" required><option value="">Gün seçin</option></select></label><label>Ödeme IBAN'ı <input name="iban" placeholder="TR otomatik eklenir" autocapitalize="characters" spellcheck="false"></label>
 <div class="full" style="border-top:1px solid #dce5ee;margin-top:8px;padding-top:12px"><h3>Kira Güvence Senedi ve Aval</h3>
@@ -308,14 +309,15 @@ function openRecordEditor(kind,p){
  f.scrollIntoView({behavior:'smooth',block:'start'});f.elements.namedItem(kind==='person'?'name':'title').focus({preventScroll:true});
 }
 $('peopleList').onclick=e=>recordAction(e,'person');$('propertyList').onclick=e=>recordAction(e,'property');
-function toggleSpouse(){const f=$('peopleForm'),isSpouse=[...f.querySelectorAll('[name="roles"]:checked')].some(x=>x.value==='Eş');$('spouseRelation').classList.toggle('hidden',!isSpouse);if(!isSpouse)f.elements.spouse.value=''}$('roleChoices').addEventListener('change',toggleSpouse);$('addGuarantor').onclick=()=>{guarantors.push('');refreshGuarantor()};$('guarantorRows').onclick=e=>{const b=e.target.closest('[data-remove-guarantor]');if(!b)return;guarantors.splice(Number(b.dataset.removeGuarantor),1);refreshGuarantor()};const cf=$('contractForm');cf.elements.start.onchange=()=>{updateCalculation()};cf.elements.rent.oninput=updateCalculation;cf.elements.deposit.oninput=updateCalculation;cf.elements.property.onchange=changeLeaseProperty;cf.elements.tenant.onchange=updateCalculation;
+function toggleSpouse(){const f=$('peopleForm'),isSpouse=[...f.querySelectorAll('[name="roles"]:checked')].some(x=>x.value==='Eş');$('spouseRelation').classList.toggle('hidden',!isSpouse);if(!isSpouse)f.elements.spouse.value=''}$('roleChoices').addEventListener('change',toggleSpouse);$('addGuarantor').onclick=()=>{guarantors.push('');refreshGuarantor()};$('guarantorRows').onclick=e=>{const b=e.target.closest('[data-remove-guarantor]');if(!b)return;guarantors.splice(Number(b.dataset.removeGuarantor),1);refreshGuarantor()};const cf=$('contractForm');cf.elements.start.onchange=()=>{updateCalculation()};cf.elements.rent.oninput=updateCalculation;cf.elements.deposit.oninput=updateCalculation;cf.elements.prepaid12.addEventListener('change',updateCalculation);cf.elements.property.onchange=changeLeaseProperty;cf.elements.tenant.onchange=updateCalculation;
 function businessSecurityAmounts(rent,deposit){
  const limitCents=Math.round(rent*100)*BUSINESS_GUARANTEE_MONTHS;
  return {limit:limitCents/100,noteAmount:Math.max(0,limitCents-Math.round(deposit*100))/100};
 }
 function updateCalculation(){
-  const amount=parseTL(cf.elements.rent.value)||0,deposit=parseTL(cf.elements.deposit.value)||0,isBusiness=cf.elements.type.value==='İşyeri';
+  const amount=parseTL(cf.elements.rent.value)||0,deposit=parseTL(cf.elements.deposit.value)||0,isBusiness=cf.elements.type.value==='İşyeri',prepaid12=isBusiness&&cf.elements.prepaid12.checked;
   let summary='<b>Aylık kira:</b> '+money(amount)+' ('+words(amount)+' Türk Lirası)';
+  if(prepaid12&&amount>0)summary+='<br><b>12 aylık peşin kira:</b> '+money(amount*12);
   const avalOptions=$('leaseAvalOptions');
   if(isBusiness){
    const {limit,noteAmount}=businessSecurityAmounts(amount,deposit);
@@ -470,7 +472,7 @@ function generateBusinessLease(){
  if(!p||!l||!t?.name||!d.contractDate||!d.start){
   alert('Taşınmaz, taraf bilgileri, imza tarihi ve kira başlangıcını tamamlayınız.');return;
  }
- const rent=parseTL(d.rent),deposit=parseTL(d.deposit);
+ const rent=parseTL(d.rent),deposit=parseTL(d.deposit);d.prepaid12=d.prepaid12==='yes';d.prepaidRent=d.prepaid12?rent*12:0;
  const {limit,noteAmount}=businessSecurityAmounts(rent,deposit);
  const totalSecurity=Math.round((deposit+noteAmount)*100)/100;
  if(rent<=0||deposit<0||deposit>limit||totalSecurity>limit+0.01){alert('Aylık kira pozitif olmalı; nakit depozito ve teminat senedi toplamı üç aylık kira sınırını aşmamalıdır.');return;}
