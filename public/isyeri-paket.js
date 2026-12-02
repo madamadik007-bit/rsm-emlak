@@ -10,7 +10,7 @@ const BUSINESS_LEASE_ARTICLES = [
  "Ortak Alanlar: Kiracı ortak alanları yönetim planına uygun kullanır; diğer kullanıcıların haklarını ihlal etmez.",
  "Uygulanacak Hukuk: Bu sözleşmede düzenlenmeyen hususlarda 6098 sayılı TBK ve ilgili mevzuat uygulanır.",
  "Kira ve Ödeme: Aylık kira bedeli yukarıda belirtilen tutardır ve her ayın belirlenen gününde kiraya verenin IBAN numaralı hesabına yatırılır. Ödeme dekontu açıklamasına iş yeri adresi yazılır.",
- "KDV ve Stopaj: Kira bedeline ait KDV ve stopaj yükümlülükleri tarafların vergi statüsü ve yukarıdaki seçime göre yürürlükteki mevzuat çerçevesinde yerine getirilir. Stopaj kesintisi yapılması hâlinde kiracı, kesintiyi süresinde beyan edip öder ve ödeme belgesini kiraya verene sunar.",
+ "KDV, Stopaj ve Vergi Yükümlülükleri: Taraflarca kararlaştırılan aylık kira bedeli net tutardır. Kiralanan taşınmazın iş yeri olarak kullanılmasından doğan veya mevzuat gereği tahakkuk edecek her türlü gelir vergisi stopajı, KDV, damga vergisi ve benzeri mali yükümlülükler münhasıran kiracıya aittir; kiraya verenin bu kalemlerden dolayı herhangi bir ödeme veya kesinti sorumluluğu bulunmamaktadır. Stopaj kesintisi yapılması gereken hâllerde kiracı, kesinti tutarını net kira bedeline ekleyerek brüt tutar üzerinden ilgili vergi dairesine beyan edip ödemek ve ödeme belgesini kiraya verene sunmakla yükümlüdür. Kiraya verenin eline her ay kesintisiz olarak yukarıda yazılı net kira bedeli geçecektir.",
  "Kira Artışı: Yenilenen kira dönemlerinde artış, TBK m. 344 ve yürürlükteki emredici sınırlara göre yapılır.",
  "Depozito: Kiracı, yukarıda belirtilen depozitoyu kira başlangıcında öder. Depozito, banka hesabına yatırılır ve TBK m. 342 gereği üç aylık kira bedelini aşamaz. Kira sonunda zarar ve borç yoksa faiziyle iade edilir.",
  "Bono: Taraflarca teminat olarak bono düzenlenecekse bono tutarı, depozito ile birlikte TBK m. 342 sınırını (üç aylık kira) aşamaz. Aynı borç için mükerrer tahsilat yapılamaz. Bono, kira sözleşmesine bağlı teminat niteliğindedir.",
@@ -33,7 +33,7 @@ const BUSINESS_LEASE_ARTICLES = [
  "Yürürlük ve Nüshalar: Sözleşme taraflarca imzalanarak yürürlüğe girer; kiraya veren, kiracı ve kefil için üç nüsha düzenlenir."
 ];
 
-function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,aval,rent,prepaidRent=0,deposit,tax,packDate,textWords,money,words,escape}){
+function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,aval,rent,deposit,packDate,textWords,money,words,escape}){
  const company=d.businessTenantType==='company';
  const variant=company?'Şirket':'Şahıs';
  const address=[property.city,property.district,property.address].filter(Boolean).join(' / ');
@@ -86,48 +86,40 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  ]:[
   ['Kiracı · Ad soyad / T.C. / Telefon',fields(tenant.name,tenant.tc,tenant.phone)],
   ['Kiracının ikametgâh ve tebligat adresi',tenant.address],
-  ...(d.tenantTaxOffice||d.tenantTaxNo?[['Kiracının vergi dairesi / Vergi no',fields(d.tenantTaxOffice,d.tenantTaxNo)]]:[])
  ];
  const duration=Number(d.businessYears||1);
  const end=new Date(d.start+'T00:00:00Z');
  end.setUTCFullYear(end.getUTCFullYear()+duration);
  end.setUTCDate(end.getUTCDate()-1);
- const vat=d.businessVat==='included'?'Dahil':d.businessVat==='excluded'?'Hariç':'';
- const vatRate=vat&&d.businessVatRate?' (%'+d.businessVatRate+')':'';
- const stopaj=d.ownerTax==='enterprise'?'Hesaplanmaz (işletme aktifindeki taşınmaz)':
-  d.tenantStopaj==='yes'?'Kiracı keser, mevzuat gerektiriyorsa':d.tenantStopaj==='no'?'Yok (beyan)':'';
- const taxDetails=[vat&&'KDV: '+vat+vatRate,stopaj&&'Stopaj: '+stopaj].filter(Boolean).join(' · ');
  const dask=d.contractDask||property.dask;
- const insurance=d.businessInsurance==='yes'?'Var':d.businessInsurance==='no'?'Yok':'';
- const rentType=d.rentBasis==='net'?' · Net':d.rentBasis==='gross'?' · Brüt':'';
  const rows=[
   ['İmzalanma tarihi / Cinsi',packDate(d.contractDate)+' / Çatılı iş yeri'],
   ['Kiraya veren · Ad soyad / T.C. / Telefon',fields(landlord.name,landlord.tc,landlord.phone)],
   ['Kiraya verenin tebligat adresi',landlord.address],...tenantRows,
   ['Kiralananın açık adresi',address],['Kullanım amacı ve faaliyet konusu',d.activity],
-  ...(d.permitNote?[['Ruhsat / faaliyet açıklaması',d.permitNote]]:[]),
-  ['Aylık kira bedeli',textWords(rent)+rentType],
-  ...(prepaidRent>0?[['Peşin alınan toplam kira',textWords(prepaidRent)+(d.rentBasis==='net'?' · Net':d.rentBasis==='gross'?' · Brüt':'')]]:[]),
-  ...(taxDetails?[['KDV / Stopaj',taxDetails]]:[]),
+  ['Aylık kira bedeli',textWords(rent)],
   ['Kira ödeme günü',leasePaymentText(d)+(d.iban?' · IBAN: '+d.iban:'')],
   ['Kira artış oranı','TÜFE 12 aylık ortalamalara göre değişim oranı (TBK m. 344)'],
   ['Kira süresi',packDate(d.start)+' – '+packDate(end.toISOString().slice(0,10))+' ('+duration+' yıl)'],
-  ['Depozito',deposit?textWords(deposit):'Depozito kararlaştırılmamıştır.'],
   ...(dask?[['DASK poliçe no',dask]]:[]),
-  ...(insurance?[['İş yeri sigortası',insurance]]:[]),
   ['Teslim edilen demirbaşlar','EK-1 Demirbaş ve Sayaç Teslim Tutanağı']
  ];
 
  const articles=BUSINESS_LEASE_ARTICLES.slice();
  articles[2]+=' İş yeri kiralarında kiraya veren, haklı sebep olmadıkça kira ilişkisinin devrine rıza vermekten kaçınamaz (TBK m. 323).';
- articles[11]+=' '+tax.clause;
- articles[13]='Depozito: Kararlaştırılmışsa kiracı depozitoyu kira başlangıcında, kiraya verenin onayı olmaksızın çekilemeyecek şekilde bankada vadeli tasarruf hesabına yatırır. Toplam güvence üç aylık kira bedelini aşamaz. Güvencenin iadesinde TBK m. 342 hükümleri uygulanır.';
- articles[14]+=note?' Bu sözleşme kapsamında '+money(note.amount)+' bedelli bir bono öngörülmüştür. Kıymetli evrak TBK m. 342 uyarınca bankaya depo edilir.':' Bu paket kapsamında bono düzenlenmemiştir.';
+ articles[11]='KDV, Stopaj ve Vergi Yükümlülükleri: Taraflarca kararlaştırılan aylık kira bedeli net tutardır. Kiralanan taşınmazın iş yeri olarak kullanılmasından doğan veya mevzuat gereği tahakkuk edecek her türlü gelir vergisi stopajı, KDV, damga vergisi ve benzeri mali yükümlülükler münhasıran kiracıya aittir; kiraya verenin bu kalemlerden dolayı herhangi bir ödeme veya kesinti sorumluluğu bulunmamaktadır. Stopaj kesintisi yapılması gereken hâllerde kiracı, kesinti tutarını net kira bedeline ekleyerek brüt tutar üzerinden ilgili vergi dairesine beyan edip ödemek ve ödeme belgesini kiraya verene sunmakla yükümlüdür. Kiraya verenin eline her ay kesintisiz olarak yukarıda yazılı net kira bedeli geçecektir.';
+ articles[13]=deposit>0
+  ?'Nakit Depozito: Taraflar, '+money(deposit)+' tutarında nakit depozito kararlaştırmıştır. Nakit depozito, teminat senediyle birlikte toplam üç aylık kira bedeli sınırını aşamaz. Güvencenin yatırılması, saklanması ve iadesinde TBK m. 342 hükümleri uygulanır.'
+  :'Nakit Depozito: Taraflarca nakit depozito kararlaştırılmamıştır.';
+ articles[14]=note
+  ?'Teminat Senedi (Bono): Taraflar, '+money(note.amount)+' bedelli teminat senedi (bono) düzenlenmesini kararlaştırmıştır. Nakit depozito ile birlikte toplam güvence üç aylık kira bedelini aşamaz. Aynı borç için mükerrer tahsilat yapılamaz. Güvenceye ilişkin işlemlerde TBK m. 342 hükümleri saklıdır.'
+  :'Teminat Senedi (Bono): Taraflarca teminat senedi kararlaştırılmamıştır.';
  articles[15]='Müteselsil Kefalet: Seçilen kefil, kanuni şekil şartları yerine getirildiğinde kendi el yazısıyla yazdığı azami tutara kadar müteselsil kefil olur. Kefalet tarihi ve müteselsil kefalet beyanı da kefilin el yazısıyla yazılır. Kanunen gerektiğinde eşin yazılı rızası alınır (TBK m. 583–586).'+
   (company?' Şirket adına temsil imzası kişisel kefalet oluşturmaz. Şahsen kefil olmayı kabul eden ortak veya yetkili, kefalet bölümünü kendi adına ayrıca imzalar.':'');
  articles[22]='Uzama ve Fesih: Kiracı, belirli sürenin bitiminden en az 15 gün önce yazılı bildirimde bulunmadıkça sözleşme aynı koşullarla bir yıl uzar. Kiraya veren, yalnız sözleşme süresinin bitimine dayanarak sözleşmeyi sona erdiremez. TBK m. 347, 348 ve 350 hükümleri saklıdır.';
  articles[31]='Yürürlük ve Nüshalar: Sözleşme taraflarca imzalanarak yürürlüğe girer. Kiraya veren, kiracı ve varsa her kefil için birer nüsha düzenlenir.';
  if(company)articles.splice(16,0,'Temsil ve Yetki: Şirket adına imza atan kişi temsil yetkisini beyan eder. Kiracı, geçerli imza sirkülerini veya yetkiyi gösteren belgeyi kiraya verene sunar. Yetkisiz temsil hâlinde TBK m. 46 ve 47 uygulanır.');
+ if(d.extra&&d.extra.trim())articles.push('Ek Özel Şartlar: '+d.extra.trim());
  const numbered=articles.map((article,i)=>paragraph('Madde '+(i+1)+' - '+article));
  const surety=guarantors.map(g=>[
   heading('KEFALET BEYANI · '+g.name),
@@ -149,7 +141,7 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
 
  appendLeaseAttachments({
   drawing:createLeaseSheets(output),address,landlord,tenant,company,business:true,
-  fixtureList:d.fixtures,deliveryDate:d.businessDeliveryDate?packDate(d.businessDeliveryDate):'____ / ____ / 20____',
+  fixtureList:d.fixtures,deliveryDate:packDate(d.contractDate),
   meters:[d.electricMeter,d.waterMeter,d.gasMeter],
   note:note?{...note,date:packDate(note.date)}:null,aval,money,words
  });
