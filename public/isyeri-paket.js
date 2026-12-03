@@ -1,59 +1,19 @@
-function leasePaymentText(d){
- if(d.paymentMode==='full')return 'Yıllık kira bedeli '+(d._annualWords||'')+' sözleşmenin imzalanması sırasında peşin olarak tahsil edilmiştir.';
- if(d.paymentMode==='partial')return 'Yıllık kira bedeli '+(d._annualWords||'')+' tutarının '+(d._upfrontWords||'')+' kısmı sözleşmenin imzalanması sırasında peşin olarak tahsil edilmiştir. Kalan '+(d._balanceWords||'')+' kira borcu '+(d._balanceDate||'')+' tarihinde ödenecektir.';
- return 'Aylık kira bedeli, her ayın '+(d.paymentDay||'...')+'. günü kiraya verenin bildirdiği banka hesabına yatırılacaktır.';
-}
-const BUSINESS_LEASE_ARTICLES = [
- "Kullanım Amacı: Kiracı, kiralananı yalnızca yukarıda belirtilen faaliyet için kullanır; kiraya verenin yazılı izni olmadan faaliyet konusunu veya kullanım amacını değiştiremez.",
- "Özenle Kullanım ve Komşuluk Hukuku: Kiracı, kiralananı ve ortak alanları özenle kullanır; diğer kullanıcılara ve komşulara saygı gösterir, gürültü, koku, atık ve benzeri etkilerden doğan zararlardan TBK m. 316 uyarınca sorumludur.",
- "Devir ve Alt Kiralama: Kiraya verenin yazılı izni olmadan kiralanan devredilemez, alt kiraya verilemez veya üçüncü kişilere kullandırılamaz (TBK m. 322-323).",
- "Tadilat: Kiraya verenin yazılı izni olmadan esaslı tadilat yapılamaz. Kiracı, izinli tadilatta mevzuata uygun proje ve ruhsatları kendi gideriyle alır. İzinsiz değişikliklerden doğan zarar kiracıya aittir (TBK m. 321).",
- "Aidat ve Yan Giderler: Elektrik, su, doğalgaz, internet, güvenlik, temizlik ve kullanıma bağlı olağan aidat ve işletme giderleri kiracıya aittir. Kanunen kiraya verene ait giderler (emlak vergisi, DASK, bina yapısal giderleri vb.) saklıdır.",
- "Bakım ve Arıza Bildirimi: Kiracı olağan temizlik ve küçük bakım işlerini yapar; önemli arıza ve ayıpları gecikmeden kiraya verene bildirir (TBK m. 317-318).",
- "Teslim ve İade: Kiracı, kiralananı olağan kullanım kaynaklı yıpranma dışında teslim aldığı durumda iade eder; demirbaş eksiklerini ve sorumlu olduğu zararları karşılar (TBK m. 334).",
- "Gösterim: Kiracı, satış veya yeniden kiralama için makul süre önceden haber verilmesi ve iş saatleri içinde olması şartıyla gösterime izin verir (TBK m. 319).",
- "Ortak Alanlar: Kiracı ortak alanları yönetim planına uygun kullanır; diğer kullanıcıların haklarını ihlal etmez.",
- "Uygulanacak Hukuk: Bu sözleşmede düzenlenmeyen hususlarda 6098 sayılı TBK ve ilgili mevzuat uygulanır.",
- "Kira ve Ödeme: Aylık kira bedeli yukarıda belirtilen tutardır ve her ayın belirlenen gününde kiraya verenin IBAN numaralı hesabına yatırılır. Ödeme dekontu açıklamasına iş yeri adresi yazılır.",
- "KDV, Stopaj ve Vergi Yükümlülükleri: Taraflarca kararlaştırılan aylık kira bedeli net tutardır. Kiralanan taşınmazın iş yeri olarak kullanılmasından doğan veya mevzuat gereği tahakkuk edecek her türlü gelir vergisi stopajı, KDV, damga vergisi ve benzeri mali yükümlülükler münhasıran kiracıya aittir; kiraya verenin bu kalemlerden dolayı herhangi bir ödeme veya kesinti sorumluluğu bulunmamaktadır. Stopaj kesintisi yapılması gereken hâllerde kiracı, kesinti tutarını net kira bedeline ekleyerek brüt tutar üzerinden ilgili vergi dairesine beyan edip ödemek ve ödeme belgesini kiraya verene sunmakla yükümlüdür. Kiraya verenin eline her ay kesintisiz olarak yukarıda yazılı net kira bedeli geçecektir.",
- "Kira Artışı: Yenilenen kira dönemlerinde artış, TBK m. 344 ve yürürlükteki emredici sınırlara göre yapılır.",
- "Depozito: Kiracı, yukarıda belirtilen depozitoyu kira başlangıcında öder. Depozito, banka hesabına yatırılır ve TBK m. 342 gereği üç aylık kira bedelini aşamaz. Kira sonunda zarar ve borç yoksa faiziyle iade edilir.",
- "Bono: Taraflarca teminat olarak bono düzenlenecekse bono tutarı, depozito ile birlikte TBK m. 342 sınırını (üç aylık kira) aşamaz. Aynı borç için mükerrer tahsilat yapılamaz. Bono, kira sözleşmesine bağlı teminat niteliğindedir.",
- "Müteselsil Kefalet: Kefil, kanuni şekil şartları yerine getirilmek kaydıyla, kefil kısmında kendi el yazısıyla belirttiği azami tutara kadar müteselsil kefil olur (TBK m. 583-586). Kefilin evli olması halinde eşinin yazılı rızası alınır (TBK m. 584).",
- "Erken Tahliye: Kiracı erken tahliyede, TBK m. 325 uyarınca yeniden kiralama için gereken makul süreye ilişkin kira borçlarından en fazla üç aylık kira bedeliyle sorumludur. Kanuni indirim ve mahsuplar saklıdır.",
- "Abonelik ve Zararlar: Kiracı, kullanım dönemine ait abonelik ve tüketim borçlarından, kusuruyla verdiği zararlardan sorumludur. Kiracı, teslimde abonelikleri kendi adına alır ve tahliyede kapatır.",
- "Ruhsat ve Faaliyet İzinleri: İşyeri açma ve çalışma ruhsatı, vergi kaydı ve faaliyetle ilgili tüm izin ve belgeleri almak kiracının sorumluluğundadır. Faaliyetin yasaya aykırılığından veya ruhsat eksikliğinden doğan idari yaptırım ve zararlar kiracıya aittir. Kiraya veren, yapı kullanma izni bakımından gerekli belgeleri talep halinde verir.",
- "Tabela ve Cephe: Tabela, reklam ve cephe uygulamaları yönetim planı, belediye mevzuatı ve kiraya verenin yazılı iznine tabidir. Tahliyede kiracı bunları söker ve cepheyi eski haline getirir.",
- "Sigorta: Kiracı, işletmesine ait mal, stok ve sorumluluk risklerini kendi gideriyle sigortalatmayı kabul eder. Kiraya veren, DASK ve bina sigortasından sorumludur.",
- "Temerrüt: Kira veya yan giderlerin ödenmemesinde TBK m. 315 uyarınca en az 30 gün süreli yazılı ihtar verilir. Kiraya verenin kanuni hakları saklıdır.",
- "Uzama ve Fesih: Kira süresi sonunda taraflar sözleşmeyi feshetmezse sözleşme aynı koşullarla bir yıl uzar. Kiraya verenin uzama süresine ilişkin fesih ve ihtiyaç hakları TBK m. 347 ve m. 350 hükümlerine tabidir.",
- "Kişisel Veriler: Tarafların kişisel verileri yalnızca sözleşmenin kurulması ve yürütülmesi amacıyla mevzuata uygun işlenir.",
- "Bildirim: Adres değişikliği yazılı bildirilmedikçe sözleşmedeki adres esas alınır. Kanuni tebligat usulleri saklıdır.",
- "Deliller: Hukuka uygun belge, kayıt ve yazışmalar genel ispat kuralları çerçevesinde değerlendirilir.",
- "Mücbir Sebep: Mücbir sebep hâllerinde tarafların hak ve yükümlülükleri ilgili mevzuata tabidir.",
- "Tahliye Taahhüdü: Kiralananın tesliminden sonra usulüne uygun verilen yazılı tahliye taahhüdüne TBK m. 352/1 uygulanır. Taahhüt, teslimden önce imzalanamaz.",
- "Anahtar ve Hasar Tespiti: Anahtar teslimi, sayaç endeksleri, demirbaşlar ve varsa hasarlar taraflarca imzalanan teslim tutanağıyla belirlenir (TBK m. 334-335).",
- "Sözleşmenin Bütünlüğü: Herhangi bir hükmün geçersizliği diğer hükümleri etkilemez. Değişiklikler yazılı olarak yapılır.",
- "Yetki: Uyuşmazlıklarda kanunen görevli ve yetkili mahkeme ve icra dairelerine başvurulur.",
- "Yürürlük ve Nüshalar: Sözleşme taraflarca imzalanarak yürürlüğe girer; kiraya veren, kiracı ve kefil için üç nüsha düzenlenir."
-];
-
 function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,aval,buildBalanceSlip,rent,deposit,packDate,textWords,money,words,escape}){
  const company=d.businessTenantType==='company';
  const variant=company?'Şirket':'Şahıs';
  const address=[property.city,property.district,property.address].filter(Boolean).join(' / ');
  const blank='____________________';
- const fields=(...values)=>values.map(value=>value||blank).join(' / ');
  const rowText=value=>escape(value||blank);
  const signature=(role,name,detail)=>'<div class="business-signature"><strong>'+escape(role)+'</strong><div>'+rowText(name)+'</div>'+
   (detail?'<div>'+escape(detail)+'</div>':'')+'<div>İmza '+blank+'</div></div>';
  const tenantSignature=company?
-  '<div class="business-signature"><strong>Şirket adına yetkili</strong><div>Ad soyad '+blank+'</div><div class="business-stamp">Yetkili imzası / şirket kaşesi</div></div>':
+  '<div class="business-signature"><strong>Şirket adına yetkili</strong><div>Ad soyad '+rowText(d.companyRepresentative)+'</div><div class="business-stamp">Yetkili imzası / şirket kaşesi</div></div>':
   signature('Kiracı',tenant.name,'T.C. '+(tenant.tc||blank));
  const landlordSignature=signature('Kiraya veren',landlord.name,'T.C. '+(landlord.tc||blank));
  const leaseSignatures='<div class="business-signatures">'+guarantors.map(g=>signature('Müteselsil kefil',g.name,'T.C. '+(g.tc||blank))).join('')+
   tenantSignature+landlordSignature+'</div>';
 
+ document.getElementById('housingDataWarnings').textContent='';
  output.replaceChildren();
  output.classList.remove('hidden');
  output.classList.add('packet-output');
@@ -85,47 +45,84 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  const paragraph=(text)=>'<p>'+escape(text)+'</p>';
  const tableRow=(label,value)=>'<div class="business-field"><strong>'+escape(label)+'</strong><span>'+rowText(value)+'</span></div>';
 
- const tenantRows=company?[
-  ['Kiracı · Şirket unvanı',tenant.name],
-  ['Şirket tebligat adresi',tenant.address||'______________________________________________________']
- ]:[
-  ['Kiracı · Ad soyad / T.C. / Telefon',fields(tenant.name,tenant.tc,tenant.phone)],
-  ['Kiracının ikametgâh ve tebligat adresi',tenant.address],
- ];
  const duration=Number(d.businessYears||1);
- const end=new Date(d.start+'T00:00:00Z');
- end.setUTCFullYear(end.getUTCFullYear()+duration);
- end.setUTCDate(end.getUTCDate()-1);
- const rows=[
-  ['İmzalanma tarihi / Cinsi',packDate(d.contractDate)+' / Çatılı iş yeri'],
-  ['Kiraya veren · Ad soyad / T.C. / Telefon',fields(landlord.name,landlord.tc,landlord.phone)],
-  ['Kiraya verenin tebligat adresi',landlord.address],...tenantRows,
-  ['Kiralananın açık adresi',address],['Kullanım amacı ve faaliyet konusu',d.activity],
-  ['Aylık kira bedeli',textWords(rent)],
-  ['Kira başlangıç tarihi',packDate(d.start)],
-  ['Kira ödeme koşulu',leasePaymentText({...d,_annualWords:textWords(rent*12),_upfrontWords:textWords(d.upfrontPaid||0),_balanceWords:textWords(d.balanceAmount||0),_balanceDate:packDate(d.balanceDueDate)})+(d.iban?' · IBAN: '+d.iban:'')],
-  ...(d.paymentMode==='full'||d.paymentMode==='partial'?[['İmza sırasında peşin tahsil edilen',textWords(d.upfrontPaid)]]:[]),
-  ...(d.paymentMode==='partial'?[['İleri tarihte ödenecek bakiye',textWords(d.balanceAmount)],['Bakiye ödeme tarihi',packDate(d.balanceDueDate)]]:[]),
-  ['Kira artış oranı','TÜFE 12 aylık ortalamalara göre değişim oranı (TBK m. 344)'],
-  ['Kira süresi',packDate(d.start)+' – '+packDate(end.toISOString().slice(0,10))+' ('+duration+' yıl)'],
-  ['Teslim edilen demirbaşlar','EK-1 Demirbaş ve Sayaç Teslim Tutanağı']
- ];
-
- const annual=rent*12;
- const payment=leasePaymentText({...d,_annualWords:textWords(annual),_upfrontWords:textWords(d.upfrontPaid||0),_balanceWords:textWords(d.balanceAmount||0),_balanceDate:packDate(d.balanceDueDate)});
+ function anniversary(years, offset=0){
+  const date=new Date(d.start+'T00:00:00Z');
+  date.setUTCFullYear(date.getUTCFullYear()+years);
+  date.setUTCDate(date.getUTCDate()+offset);
+  return date.toISOString().slice(0,10);
+ }
+ const end=anniversary(duration,-1), periodEnd=anniversary(1,-1), renewal=anniversary(1);
+ const annual=Math.round(rent*100)*12/100;
+ const paid=d.businessReceipt==='paid';
+ const balanceNote=d.paymentMode==='partial' && d.businessBalanceNote!=='no';
+ const contact=(role,who)=>role+': '+[who.name,who.tc&&'T.C. / Vergi No: '+who.tc,who.taxOffice&&'Vergi dairesi: '+who.taxOffice,who.address&&'Adres: '+who.address,who.phone&&'Tel: '+who.phone].filter(Boolean).join(' · ');
  const articles=[
- ['1- TARAFLAR','Kiraya veren: '+fields(landlord.name,landlord.tc,landlord.phone)+' · Adres: '+(landlord.address||blank), 'Kiracı: '+fields(tenant.name,tenant.tc,tenant.phone)+' · Adres: '+(tenant.address||blank),...guarantors.map(g=>'Müteselsil kefil: '+fields(g.name,g.tc,g.phone)+' · Adres: '+(g.address||blank))],
- ['2- KONU','Taraflar, gayrimenkulün '+d.activity+' iş yeri olarak kullanılmak üzere kiralanması için 6098 sayılı Türk Borçlar Kanunu ve ilgili mevzuat hükümleri çerçevesinde işbu kira sözleşmesini düzenlemişlerdir. Kiraya veren gayrimenkulün kullanımını kiracıya bırakmayı, kiracı kira bedelini ödemeyi ve sözleşme şartlarına uymayı taahhüt eder.'],
- ['3- KİRALANAN YERİN ADRESİ/TAPU BİLGİLERİ',address,...[['Ada',property.block],['Parsel',property.parcel],['Bağımsız bölüm',property.unit]].filter(([,value])=>value).map(([label,value])=>label+': '+value)],
- ['4- DEVİR YASAĞI','Gayrimenkul, kiraya verenin yazılı rızası olmaksızın devredilemez, alt kiraya verilemez veya üçüncü kişilerin kullanımına bırakılamaz. Faaliyet konusunun değiştirilmesi yazılı onaya bağlıdır. TBK 322 ve 323 hükümleri saklıdır.'],
- ['5- KİRA MÜDDETİ VE FESİH','Kira süresi '+packDate(d.start)+' – '+packDate(end.toISOString().slice(0,10))+' tarihleri arasında '+duration+' yıldır. Kiracı haklı sebep olmaksızın erken tahliyede üç ay önceden yazılı bildirimde bulunur. Üç aylık güncel kira bedeli tutarında erken tahliye cezai şartı emredici kanun hükümlerinin izin verdiği ölçüde uygulanır. Yeniden kiralama için öngörülen makul süre üç aydır; sorumluluk TBK 325 uyarınca belirlenir. Uygun yeni kiracı bulunması halinde kanuni şartlarla sorumluluk sona erer. Peşin ödemeler ve senetler kalan borca göre mahsuplaştırılır; fazla bedel iade edilir, tahsil edilmemiş senetler iade edilir veya yazılı mutabakatla yeniden düzenlenir. Mükerrer tahsilat yapılamaz. Kiracı süre bitiminden en az 15 gün önce yazılı bildirimde bulunmadıkça sözleşme bir yıl uzar. TBK 325, 346, 347 ve 348 saklıdır.'],
- ['6- KİRA BEDELİ, KİRA ARTIŞI VE ÖDENMESİ','Aylık net kira bedeli '+textWords(rent)+', 12 aylık toplam net kira bedeli '+textWords(annual)+' tutarındadır. '+payment, ...(d.paymentMode==='partial'?['Peşin bedel kira bedeline mahsup edilir; teminat niteliğinde değildir. Kalan kira borcu teminat senedinden bağımsızdır. Ödenmeyen tutar kira borcu olarak kalır. Mükerrer tahsilat yapılamaz.']:[]),'Kira ödemelerinin belgelendirilmesinde ilgili mevzuata uyulur.'+(d.iban?' IBAN: '+d.iban:''),'Yenilenen kira dönemlerinde kira bedeli TBK 344 uyarınca TÜFE on iki aylık ortalamalara göre değişim oranı esas alınarak artırılır. Yıllık kira bedelinin tamamı her yeni kira döneminin başlangıcında peşin olarak ödenir.'],
- ['7- TADİLAT, DEKORASYON VE İLAVE TERTİBAT','Kiracı, kiraya verenin önceden yazılı izni olmaksızın tadilat, dekorasyon, ilave tertibat, yapısal değişiklik, dış cephe ve sabit tesisat değişikliği yapamaz. İzinli işlerin masrafları aksi yazılı kararlaştırılmadıkça talep veya mahsup edilemez. Kiracının kanuni hakları saklıdır. Kiracı gerekli ruhsat ve izinleri alır, kusuruyla verdiği zararları karşılar. İzinsiz değişiklikler ve yazılı olarak eski hale getirilmesi kararlaştırılan değişiklikler tahliyede giderilir. Olağan yıpranma hariçtir. TBK 321 saklıdır.'],
- ['8- GENEL GİDERLER','Kiracı, gayrimenkulün kendisine tesliminden itibaren kendi kullanımından dolayı tahakkuk edecek tüm giderlerden sorumludur. Önceki kiracıların veya gayrimenkul sahibinin kullanımından kaynaklanan borçlardan ve zararlardan kiracı sorumlu değildir.','Kiralanan gayrimenkule ilişkin emlak vergisi ve kanunen kiraya verene ait giderler dışındaki kamu giderleri (stopaj, KDV, damga vergisi vb.), elektrik, su, doğalgaz, yönetim, yakıt ve aidat giderleri dahil tüm kullanım ve işletme giderleri kiracıya aittir.','Mevzuat gereğince uygulanacak stopaj ve KDV, kararlaştırılan net kira bedelinden düşülemez. Tarafların kanuni vergi yükümlülükleri saklıdır.'],
- ['9- TEBLİGAT','Tarafların ve varsa müteselsil kefilin tebligat adresleri işbu sözleşmede belirtilen adreslerdir. Adres değişiklikleri noter aracılığıyla diğer taraflara bildirilmek zorundadır. Adres değişikliğinin usulüne uygun olarak bildirilmemesi hâlinde, sözleşmede belirtilen adreslere yapılan bildirimler ilgili mevzuat hükümleri çerçevesinde hüküm ve sonuç doğurur.'],
- ['10- DİĞER HÜKÜMLER','a) Kiracı sözleşmeye aykırı kullanım ve yükümlülük ihlallerinden sorumludur. Kiraya verenin kanuni fesih, tahliye ve tazminat hakları saklıdır.','b) Kiracı ve personelinin üçüncü kişilere verdiği zararlardan kiracı hukuki sorumluluğu ölçüsünde sorumludur. Kiraya verenin bu nedenle yaptığı ödemeler yasal ferileriyle talep edilir.','c) Kiracı tahliyeden önce abonelik borçlarını öder ve aboneliklerini kapatır.','d) Vergi yükümlülükleri 8. maddeye göre yerine getirilir.','e) '+(note?'Teminat senedi tutarı '+textWords(note.amount)+'. ': '')+(deposit>0?'Nakit güvence tutarı '+textWords(deposit)+'. ':'')+'Güvence varsa kira borçları, kiracıya ait giderler ve sorumlu olduğu zararlar için kanuni şartlarla kullanılır; borçlar karşılandığında iade edilir. Mükerrer tahsilat yapılamaz. TBK 342 saklıdır.','f) Kiracı varsa yönetim planına uyar.','g) Kira ilişkisinin sona ermesinden önceki son ayda önceden haber verilerek uygun saatlerde yeni kiracı adaylarına gösterime izin verilir.','h) Sona erme ve tahliyede 5. madde ve kanuni hükümler uygulanır. Hukuka aykırı gecikmeden kaynaklanan zararlar talep edilebilir.','ı) Satış halinde önceden haber verilerek uygun saatlerde alıcı adaylarına gösterime izin verilir.','i) Kiracı 6. maddede belirtilen ödeme planına uyar. Ödenmemesi halinde kanuni takip, fesih ve tahliye hakları saklıdır.'],
- ['11- TESLİM','Kiracı, kiralanan gayrimenkulü inceleyerek EK-1 Demirbaş ve Teslim Tutanağı’nda belirtilen mevcut durumuyla teslim almıştır.','Kiracı, gayrimenkulü ve teslim aldığı demirbaşları özenle kullanmak, tahliye sırasında olağan kullanım nedeniyle meydana gelen eskime ve yıpranmalar dışında teslim aldığı şekilde kiraya verene iade etmekle yükümlüdür. Kiracının sorumlu olduğu hasar ve eksikliklerin giderilmesine ilişkin bedeller kiracıdan tahsil edilir.','Gayrimenkulün mevcut fiziki durumu, demirbaşları, tesisatları ve sayaç bilgileri EK-1 Demirbaş ve Teslim Tutanağı’nda belirtilmiş olup söz konusu tutanak işbu sözleşmenin ayrılmaz bir parçasıdır.'],
- ['12- YETKİ','Taraflar, işbu sözleşmeden doğacak uyuşmazlıkların çözümünde, kanuni yetki hükümleri saklı kalmak kaydıyla Konya Mahkemeleri ve İcra Dairelerini yetkili kabul etmişlerdir. Dava şartı arabuluculuğa ilişkin mevzuat hükümleri saklıdır.']
+  ["1- TARAFLAR",
+   contact('Kiraya veren',landlord),
+   contact('Kiracı',tenant),
+   ...(company?['Şirket temsilcisi: '+d.companyRepresentative+' · '+d.companyRepresentativeRole]:[]),
+   ...guarantors.map(g=>contact('Müteselsil kefil',g))],
+  ["2- KONU",
+   `Taraflar, aşağıda tanımlanan gayrimenkulün ${d.activity} iş yeri olarak kullanılmak üzere kiralanması için 6098 sayılı Türk Borçlar Kanunu ve ilgili mevzuat hükümleri çerçevesinde işbu kira sözleşmesini düzenlemişlerdir. Kiraya veren, gayrimenkulün kullanılmasını kiracıya bırakmayı ve kira sözleşmesi süresince kiracının gayrimenkulü sözleşmede belirtilen amaca uygun olarak kullanabilmesini temin etmeyi; kiracı ise buna karşılık kararlaştırılan kira bedelini ödemeyi ve sözleşmede belirtilen şartlara uymayı taahhüt eder.`],
+  ["3- KİRALANAN YERİN ADRESİ/TAPU BİLGİLERİ",
+   address,
+   ...[['Ada',property.block],['Parsel',property.parcel],['Bağımsız bölüm',property.unit]].filter(([,v])=>v).map(([label,v])=>label+': '+v)],
+  ["4- DEVİR YASAĞI",
+   `Gayrimenkul, yukarıda bilgileri belirtilen kiracıya kiralanmış olup kiraya verenin yazılı rızası olmaksızın başka gerçek veya tüzel kişilere devredilemez, alt kiraya verilemez ve üçüncü kişilerin kullanımına bırakılamaz. Söz konusu ilişkinin yalnızca hukuki anlamda değil, fiilen kurulması da sözleşmeye aykırılık teşkil eder. Kiracı olarak belirtilen kişilerden herhangi birinin değişmesi veya kira ilişkisinin başka bir gerçek veya tüzel kişiye devredilmesi, kiraya verenin yazılı rızası ile mümkündür. Kiracı aynı kalmasına rağmen gayrimenkul üzerindeki faaliyet konusunun değiştirilmesi de kiraya verenin yazılı onayına bağlıdır. Gayrimenkulün ${d.activity} iş yeri olarak kullanılmak üzere kiralanması nedeniyle, belirtilen amaç dışında faaliyet gösterilmesi sözleşmeye aykırılık teşkil eder. 6098 sayılı Türk Borçlar Kanunu’nun 322 ve 323. maddeleri saklıdır.`],
+  ["5- KİRA MÜDDETİ VE FESİH",
+   `Kira süresi ${packDate(d.start)} – ${packDate(end)} tarihleri arasında ${duration} yıldır.`,
+   `Kiracı, haklı bir sebep olmaksızın kira sözleşmesinin süresi dolmadan gayrimenkulü tahliye etmek istemesi hâlinde, en az üç ay önceden kiraya verene yazılı bildirimde bulunmakla yükümlüdür.`,
+   `Kiracının bildirim şartına uymaksızın veya sözleşme süresi dolmadan gayrimenkulü tahliye etmesi, kira sözleşmesinden doğan borçlarını kendiliğinden sona erdirmez.`,
+   `Kiracının haklı bir sebep olmaksızın sözleşme süresinden önce gayrimenkulü tahliye etmesi hâlinde, taraflar üç aylık güncel kira bedeli tutarında erken tahliye cezai şartı kararlaştırmışlardır. Bu hüküm, emredici kanun hükümlerinin izin verdiği ölçüde uygulanır.`,
+   `Taraflar, gayrimenkulün benzer şartlarla yeniden kiraya verilebilmesi için öngörülen makul süreyi üç ay olarak kabul ederler. Kiracının erken tahliyeden kaynaklanan kira sorumluluğu, 6098 sayılı Türk Borçlar Kanunu’nun 325. maddesi hükümlerine göre belirlenir.`,
+   `Kiracının, ödeme gücüne sahip, kira ilişkisini devralmaya hazır ve kiraya verenden kabul etmesi beklenebilecek yeni bir kiracı bulması hâlinde, erken tahliyeden kaynaklanan kira sorumluluğu kanun hükümleri uyarınca sona erer.`,
+   `Kiraya verenin ödenmemiş kira alacaklarını, yan giderleri ve kiracının sorumlu olduğu zararları talep etme hakkı saklıdır.`,
+   `Kira bedelinin tamamen veya kısmen peşin ödenmiş olması hâlinde, kiracının sorumlu olduğu borçlar hesaplanarak mahsuplaşma yapılır. Fazla tahsil edilen bedeller iade edilir. Henüz tahsil edilmemiş kira senetleri, kalan borç durumuna göre iade edilir veya tarafların yazılı mutabakatıyla yeniden düzenlenir. Aynı borç veya zarar için mükerrer tahsilat yapılamaz.`,
+   `Kiracı, kira sözleşmesinin süresinin bitiminden en az 15 gün önce yazılı bildirimde bulunmadığı takdirde sözleşme, kira artışına ilişkin hükümler saklı kalmak kaydıyla bir yıl daha uzamış sayılır. Erken tahliyeye ilişkin hükümler yenilenen kira dönemlerinde de uygulanır.`,
+   `6098 sayılı Türk Borçlar Kanunu’nun 325, 346, 347 ve 348. maddeleri ile tarafların diğer kanuni hakları saklıdır.`],
+  ["6- KİRA BEDELİ, KİRA ARTIŞI VE ÖDENMESİ",
+   `Sözleşmenin yürürlüğe girdiği tarih itibarıyla aylık net kira bedeli ${textWords(rent)} olup 12 aylık toplam net kira bedeli ${textWords(annual)} tutarındadır. Söz konusu kira bedeli ${packDate(periodEnd)} tarihine kadar geçerlidir.`,
+   ...(d.paymentMode==='monthly' ? ['Aylık net kira bedeli her ayın '+d.paymentDay+'. günü ödenecektir.'] : [
+   (d.paymentMode==='full'?'Yıllık kira bedelinin tamamı olan '+textWords(annual):'Yıllık kira bedelinin '+textWords(d.upfrontPaid)+' tutarındaki kısmı')+', '+packDate(d.contractDate)+' tarihinde kiraya verene peşin olarak '+(paid?'ödenmiştir. Kiraya veren, belirtilen bedeli tahsil ettiğini kabul ve beyan eder.':'ödenecektir.'),
+   ...(d.paymentMode==='partial'?[ `Yıllık kira bedelinden kalan ${textWords(d.balanceAmount)} tutarındaki kira borcu, ${packDate(d.balanceDueDate)} tarihinde ödenecektir.`+(balanceNote?' Söz konusu kira borcu karşılığında aynı tutarda ve aynı vadeli kira bedeli senedi düzenlenmiştir.':''),
+   (paid?'Peşin ödenen bedel doğrudan kira bedeline mahsup edilmiş olup':'Peşin ödenecek bedel doğrudan kira bedeline mahsup edilecek olup')+' depozito veya teminat niteliğinde değildir.'+(balanceNote?' Kalan kira borcu karşılığında düzenlenen senet, teminat senedinden bağımsızdır.':''),
+   balanceNote?`Kiracı, belirtilen ödeme planına ve ödeme tarihlerine uymakla yükümlüdür. Senedin vadesinde ödenmemesi hâlinde ödenmeyen tutar kira borcu olarak kalır. Kiraya verenin kanuni takip ve tahliye hakları saklıdır. Aynı borç için mükerrer tahsilat yapılamaz.`:'Kiracı, belirtilen ödeme planına ve ödeme tarihlerine uymakla yükümlüdür. Kiraya verenin kanuni takip ve tahliye hakları saklıdır. Aynı borç için mükerrer tahsilat yapılamaz.'] : []),
+   `Belirtilen ödeme planı dışında, bu kira dönemine ilişkin ayrıca aylık kira bedeli talep edilmeyecektir.`]),
+   `Kira ödemelerinin belgelendirilmesinde ilgili mevzuat hükümlerine uyulacaktır.`,
+   ...(d.iban?['Hesap sahibi: '+(d.businessAccountName||landlord.name)+' · IBAN: '+d.iban]:[]),
+   `${packDate(renewal)} tarihinden itibaren yenilenen kira dönemlerinde kira bedeli, Türkiye İstatistik Kurumu tarafından açıklanan tüketici fiyat endeksinin on iki aylık ortalamalara göre değişim oranı esas alınarak, 6098 sayılı Türk Borçlar Kanunu’nun 344. maddesi hükümleri çerçevesinde artırılacaktır.`,
+   `Yenilenen kira dönemlerinde yıllık kira bedelinin tamamı, her yeni kira döneminin başlangıcında peşin olarak ödenecektir.`],
+  ["7- TADİLAT, DEKORASYON VE İLAVE TERTİBAT",
+   `Kiracı, kiraya verenin önceden yazılı iznini almaksızın gayrimenkulde tadilat, dekorasyon, ilave tertibat, yapısal değişiklik, dış cephe değişikliği ve sabit tesisat değişikliği yapamaz.`,
+   `Kiracı, yazılı izin ile gerçekleştirdiği tadilat, dekorasyon ve ilave işlere ilişkin masrafları, aksi yazılı olarak kararlaştırılmadıkça kiraya verenden talep edemez, kira bedelinden mahsup edemez ve tahliye sırasında bu işler nedeniyle bedel talebinde bulunamaz. Kiracının kanundan doğan hakları saklıdır.`,
+   `Kiracı, gerçekleştirdiği tadilat ve değişiklikler için gerekli ruhsat ve izinleri almakla, ilgili mevzuata uymakla ve kendi kusurundan kaynaklanan zararları karşılamakla yükümlüdür.`,
+   `Kiracı, gayrimenkule, sabit tesisatlara, demirbaşlara veya üçüncü kişilere verdiği zararlardan kusuru ölçüsünde sorumludur.`,
+   `Gayrimenkulün tahliyesi ve teslimi sırasında, izinsiz yapılan değişiklikler ile yazılı izin verilirken eski hâline getirilmesi kararlaştırılan değişiklikler kiracı tarafından giderilecektir. Olağan kullanımdan kaynaklanan eskime ve yıpranmalar bu kapsamda değerlendirilmez.`,
+   `6098 sayılı Türk Borçlar Kanunu’nun 321. maddesi ve ilgili diğer mevzuat hükümleri saklıdır.`],
+  ["8- GENEL GİDERLER",
+   `Kiracı, gayrimenkulün kendisine tesliminden itibaren kendi kullanımından dolayı tahakkuk edecek tüm giderlerden sorumludur. Önceki kiracıların veya gayrimenkul sahibinin kullanımından kaynaklanan borçlardan ve zararlardan kiracı sorumlu değildir.`,
+   `Kiralanan gayrimenkule ilişkin emlak vergisi ve kanunen kiraya verene ait giderler dışındaki kamu giderleri (stopaj, KDV, damga vergisi vb.), elektrik, su, doğalgaz, yönetim, yakıt ve aidat giderleri dahil tüm kullanım ve işletme giderleri kiracıya aittir.`,
+   `Mevzuat gereğince uygulanacak stopaj ve KDV, kararlaştırılan net kira bedelinden düşülemez. Tarafların kanuni vergi yükümlülükleri saklıdır.`],
+  ["9- TEBLİGAT",
+   `Tarafların ve varsa müteselsil kefilin tebligat adresleri işbu sözleşmede belirtilen adreslerdir. Adres değişiklikleri noter aracılığıyla diğer taraflara bildirilmek zorundadır. Adres değişikliğinin usulüne uygun olarak bildirilmemesi hâlinde, sözleşmede belirtilen adreslere yapılan bildirimler ilgili mevzuat hükümleri çerçevesinde hüküm ve sonuç doğurur.`],
+  ["10- DİĞER HÜKÜMLER",
+   `a) Kiracı, gayrimenkulü kullanım amacına aykırı kullanır veya işbu sözleşmede belirtilen yükümlülüklerini yerine getirmez ise kiraya verenin kanuni fesih, tahliye ve uğradığı zararları talep etme hakları saklıdır.`,
+   `b) Kiracı veya personelinin davranışları ve gayrimenkulün kullanımı nedeniyle üçüncü kişilerin uğrayacağı zararlardan kiracı, hukuki sorumluluğu ölçüsünde sorumludur. Kiraya verenin bu nedenle herhangi bir kurum veya kişiye ödeme yapmak zorunda kalması hâlinde, kiracının sorumlu olduğu tutar yasal ferileriyle birlikte kiracıdan tahsil edilir.`,
+   `c) Kiracı, gayrimenkulü tahliye etmeden önce kendi adına bulunan tüm aboneliklerin borçlarını ödeyerek abonelikleri sona erdirmekle yükümlüdür. Bu yükümlülüğe aykırılık nedeniyle kiraya verenin ödeme yapmak zorunda kalması hâlinde ilgili tutar yasal ferileriyle birlikte kiracıdan tahsil edilir.`,
+   `d) Kira sözleşmesinden kaynaklanan vergi yükümlülükleri sözleşmenin 8. maddesine göre yerine getirilir.`,
+   note ? `e) Kiracı, kiraya verene teminat amacıyla üç aylık kira bedeli karşılığı ${textWords(note.amount)} tutarında teminat senedi vermiştir. Teminat senedi, ödenmemiş kira borçları, kiracıya ait giderler ve kiracının sorumlu olduğu zararlar için kanuni şartlar çerçevesinde kullanılabilir. Teminat kapsamındaki borçların ve zararların karşılanmasından sonra senet kiracıya iade edilir. Aynı borç için mükerrer tahsilat yapılamaz. Türk Borçlar Kanunu’nun 342. maddesi hükümleri saklıdır.`.replace('üç aylık kira bedeli karşılığı ',deposit?'':'üç aylık kira bedeli karşılığı ')+(deposit?' Nakit güvence tutarı '+textWords(deposit)+'.':'') : (deposit?'e) Nakit güvence tutarı '+textWords(deposit)+'. Türk Borçlar Kanunu’nun 342. maddesi hükümleri saklıdır.':'e) Nakit güvence veya teminat senedi kararlaştırılmamıştır.'),
+   `f) Kiracı, kiralamış olduğu gayrimenkulün varsa yönetim planına uymak zorundadır.`,
+   `g) Kiracı, kira ilişkisinin sona ermesinden önceki son ay içerisinde, önceden haber verilmesi ve uygun saatlerin belirlenmesi şartıyla gayrimenkulün yeni kiracı adaylarına gösterilmesine izin vermekle yükümlüdür.`,
+   `h) Kira sözleşmesinin sona ermesi ve gayrimenkulün tahliyesi hususunda sözleşmenin 5. maddesi ve ilgili kanun hükümleri uygulanır. Kiracının hukuka aykırı olarak tahliyeyi geciktirmesinden kaynaklanan zararları kiraya veren talep edebilir.`,
+   `ı) Kiracı, gayrimenkulün satışa çıkarılması hâlinde, önceden haber verilmesi ve uygun saatlerin belirlenmesi şartıyla gayrimenkulün alıcı adaylarına gösterilmesine izin vermekle yükümlüdür.`,
+   `i) Kiracı, sözleşmenin 6. maddesinde belirtilen ödeme planına uymak zorundadır. Belirtilen tarihlerde ödeme yapılmaması hâlinde kiraya verenin kanuni icra takibi, fesih ve tahliye hakları saklıdır.`],
+  ["11- TESLİM",
+   `Kiracı, kiralanan gayrimenkulü inceleyerek EK-1 Demirbaş ve Teslim Tutanağı’nda belirtilen mevcut durumuyla teslim almıştır.`,
+   `Kiracı, gayrimenkulü ve teslim aldığı demirbaşları özenle kullanmak, tahliye sırasında olağan kullanım nedeniyle meydana gelen eskime ve yıpranmalar dışında teslim aldığı şekilde kiraya verene iade etmekle yükümlüdür. Kiracının sorumlu olduğu hasar ve eksikliklerin giderilmesine ilişkin bedeller kiracıdan tahsil edilir.`,
+   `Gayrimenkulün mevcut fiziki durumu, demirbaşları, tesisatları ve sayaç bilgileri EK-1 Demirbaş ve Teslim Tutanağı’nda belirtilmiş olup söz konusu tutanak işbu sözleşmenin ayrılmaz bir parçasıdır.`],
+  ["12- YETKİ",
+   `Taraflar, işbu sözleşmeden doğacak uyuşmazlıkların çözümünde, kanuni yetki hükümleri saklı kalmak kaydıyla Konya Mahkemeleri ve İcra Dairelerini yetkili kabul etmişlerdir. Dava şartı arabuluculuğa ilişkin mevzuat hükümleri saklıdır.`],
  ];
  const numbered=articles.flatMap(([title,...parts])=>parts.map((p,i)=>(i===0?heading(title):'')+paragraph(p)));
  const surety=guarantors.map(g=>[
@@ -141,35 +138,51 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  ].join(''));
  append('Sözleşme',[
   '<h1>KİRA SÖZLEŞMESİ</h1>',
-  ...rows.filter(([label])=>['İmzalanma tarihi / Cinsi','Kira başlangıç tarihi','Aylık kira bedeli','İmza sırasında peşin tahsil edilen'].includes(label)).map(([label,value])=>tableRow(label,value)),
+  tableRow('Başlangıç tarihi',packDate(d.start)),
+  ...(d.paymentMode==='monthly'?[]:[tableRow(paid?'Peşin alınan':'Peşin ödenecek',textWords(d.upfrontPaid))]),
   ...numbered,
-  paragraph('İşbu sözleşme '+packDate(d.contractDate)+' tarihinde taraflarca imzalanmıştır.'),
+  ...(d.extra?.trim()?[paragraph(d.extra.trim())]:[]),
+  paragraph('İşbu sözleşme '+packDate(d.contractDate)+' tarihinde iki nüsha olarak düzenlenmiştir.'),
   ...surety
  ],leaseSignatures);
 
- appendLeaseAttachments({
-  drawing:createLeaseSheets(output),address,landlord,tenant,company,business:true,
-  fixtureList:d.fixtures,deliveryDate:packDate(d.contractDate),
-  meters:[d.electricMeter,d.waterMeter,d.gasMeter],
-  note:note?{...note,date:packDate(note.date)}:null,aval,money,words
- });
-
- if(d.paymentMode==='partial'&&Number(d.balanceAmount)>0){
-  const amount=Number(d.balanceAmount);
-  const balanceSlip=buildBalanceSlip({
-   ownerName:landlord.name,issuerName:tenant.name,t:tenant,avalist:null,
-   printAmount:money(amount),amountInWords:businessNoteWords(amount,words),
-   noteDate:packDate(d.contractDate),dueDate:packDate(d.balanceDueDate),
-   jurisdiction:property.city||'Konya',isLease:'balance'
-  });
-  const notePage=document.createElement('article');
-  notePage.className='packet-page packet-note-sheet';
-  notePage.innerHTML='<div class="rsm-bono-sheet">'+balanceSlip+'</div>';
-  output.append(notePage);
+ const mainCount=pages.length;
+ const fixtureLines=(d.fixtures||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const crane=fixtureLines.some(line=>/^Tavan vinci(?: · |$)/.test(line));
+ const details=[
+  ['İmalathane boya durumu',d.businessWorkshopPaint],['İdari bina boya durumu',d.businessOfficePaint],
+  ...(crane?[['Vinç kapasitesi (ton)',d.craneCapacity],['Vinç marka/model',d.craneModel],['Vinç seri no',d.craneSerial],['Vinç son muayene',d.craneInspection]]:[]),
+  ['Elektrik sayaç no / endeks',[d.businessElectricNo,d.electricMeter].filter(Boolean).join(' / ')],
+  ['Su sayaç no / endeks',[d.businessWaterNo,d.waterMeter].filter(Boolean).join(' / ')],
+  ['Doğalgaz sayaç no / endeks',[d.businessGasNo,d.gasMeter].filter(Boolean).join(' / ')],
+  ['Anahtar adedi',d.businessKeys],['Mevcut hasar ve eksikler',d.businessDamage]
+ ];
+ append('EK-1', [heading('EK-1 DEMİRBAŞ VE TESLİM TUTANAĞI'),tableRow('Adres',address),tableRow('Teslim tarihi',packDate(d.start)),
+  tableRow('Kiraya veren',landlord.name),tableRow('Kiracı',tenant.name),...fixtureLines.map(paragraph),
+  ...details.filter(([,value])=>value).map(([label,value])=>tableRow(label,value)),
+  paragraph('İade kontrol tarihi: __________ · İadedeki durum ve eksikler: ________________________')],leaseSignatures);
+ if(d.businessEviction==='yes'){
+  const attachments=document.createElement('div');
+  appendLeaseAttachments({drawing:createLeaseSheets(attachments),address,landlord,tenant,company,business:true,
+   fixtureList:'',deliveryDate:packDate(d.start),meters:[],note:null,aval:null,money,words});
+  output.append(attachments.lastElementChild);
  }
+ function addNote(amount,dueDate,kind,number){
+  const page=document.createElement('article');
+  page.className='packet-page packet-note-sheet';
+  page.innerHTML='<div class="rsm-bono-sheet">'+buildBalanceSlip({ownerName:landlord.name,issuerName:tenant.name,t:tenant,
+   avalist:kind==='security'?aval:null,printAmount:money(amount),amountInWords:businessNoteWords(amount,words),
+   noteDate:packDate(d.contractDate),dueDate,number,jurisdiction:property.city||'Konya',isLease:kind})+'</div>';
+  output.append(page);
+  if(page.scrollHeight>page.clientHeight+2)throw new Error('Senet bilgileri sayfaya sığmıyor. Adres ve taraf bilgilerini kontrol edin.');
+ }
+ if(note)addNote(note.amount,'Görüldüğünde','security',d.businessNoteNo);
+ if(balanceNote)addNote(d.balanceAmount,packDate(d.balanceDueDate),'balance',d.businessBalanceNo);
  for(const [i,page] of pages.entries()){
-  page.querySelector('.business-page-number').textContent=page.dataset.section+' · Kiracı: '+variant+' · Sayfa '+(i+1)+' / '+pages.length;
+  page.querySelector('.business-page-number').textContent=page.dataset.section+' · Kiracı: '+variant+' · Sayfa '+(i<mainCount?i+1:i-mainCount+1)+' / '+(i<mainCount?mainCount:pages.length-mainCount);
  }
+ if(guarantors.length)document.getElementById('housingDataWarnings').textContent='Kefil için ayrıca nüsha gerekip gerekmediğini kontrol edin. ';
+ if(mainCount>4)document.getElementById('housingDataWarnings').textContent+='Ana sözleşme, metin ve imza alanlarını korumak için '+mainCount+' sayfaya yayıldı.';
  output.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
@@ -184,9 +197,15 @@ function installBusinessFixturePicker() {
  const details = form.querySelector('details');
  const list = form.querySelector('#businessFixtureChoices');
  const field = form.querySelector('textarea');
- const names = ['Armatürler','Kalorifer petekleri','Camlar','Aynalar','Prizler','Kapılar','Kombi','Aspiratör'];
+ const names = ['Tavan vinci','Elektrik panosu','Mutfak dolapları','WC dolapları','Klima','Isıtma sistemi','Yangın tesisatı','Kepenk','Otomatik kapı','Aydınlatma','Su tesisatı','Armatürler','Kalorifer petekleri','Camlar','Aynalar','Prizler','Kapılar','Kombi','Aspiratör'];
  const lines = () => field.value.split(/\r?\n/).filter(line => line.trim());
+ function craneFields(){
+  const pane=form.querySelector('[data-crane]');
+  pane.hidden=!lines().some(line=>/^Tavan vinci(?: · |$)/.test(line));
+  pane.disabled=pane.hidden;
+ }
  function refresh() {
+  craneFields();
   list.replaceChildren();
   for (const name of names) {
    const matches = line => line === name || line.startsWith(name + ' · ');
@@ -212,6 +231,7 @@ function installBusinessFixturePicker() {
     const remaining = lines().filter(line => !matches(line));
     if (check.checked) remaining.push([name, qty.value + ' adet', state.value.trim()].join(' · '));
     field.value = remaining.join('\n');
+    craneFields();
    }
    qty.disabled = state.disabled = !check.checked;
    qty.required = state.required = check.checked;
@@ -223,6 +243,7 @@ function installBusinessFixturePicker() {
   }
  }
  details.addEventListener('toggle',()=>{ if(details.open) refresh(); });
- field.addEventListener('input',()=>{ if(details.open) refresh(); });
+ field.addEventListener('input',()=>{ craneFields(); if(details.open) refresh(); });
+ form.closest('form').addEventListener('change',craneFields);
 }
 installBusinessFixturePicker();
