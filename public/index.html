@@ -152,11 +152,11 @@ body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .busin
 #docOutput>.housing-sheet{zoom:var(--housing-preview-scale,1)}
 #docOutput>.housing-note{zoom:var(--housing-note-preview-scale,1)}
 @page housingNote{size:A4 landscape;margin:0}
-.packet-page.business-sheet{padding:12mm 13mm!important;font:12pt/1.25 Arial,sans-serif;overflow-wrap:anywhere}
+.packet-page.business-sheet{padding:12mm 13mm!important;font:13pt/1.25 Arial,sans-serif;overflow-wrap:anywhere}
 .business-sheet>.packet-body{display:block;overflow:hidden}
 .business-sheet h1{font-size:16pt;line-height:1.2;margin:0 0 7pt;text-align:center}
 .business-sheet h2{font-size:13pt;margin:10pt 0 4pt}
-.business-sheet p{margin:0 0 5pt!important;font:12pt/1.25 Arial,sans-serif}
+.business-sheet p{margin:0 0 5pt!important;font:13pt/1.25 Arial,sans-serif}
 .business-field{display:grid;grid-template-columns:36% minmax(0,1fr);gap:7pt;padding:3pt 0;border-top:1px solid #999}
 .business-signatures{display:flex;flex-wrap:wrap;gap:6pt;flex:none;border-top:1px solid #999;margin-top:6pt;padding:6pt 0}
 .business-signature{flex:1 1 100pt;min-width:0}
@@ -603,6 +603,8 @@ function updateBusinessOptions(){
  for(const input of $('businessOptions').querySelectorAll('input,select,textarea'))input.disabled=!business;
  cf.elements.tenant.disabled=company;
  $('leaseTenantPerson').classList.toggle('hidden',company);
+ cf.elements.contractDask.disabled=business;
+ cf.elements.contractDask.closest('label').classList.toggle('hidden',business);
  cf.elements.guarantorEnd.disabled=business;
  cf.elements.guarantorEnd.closest('label').classList.toggle('hidden',business);
  const avalOptions=$('leaseAvalOptions');
