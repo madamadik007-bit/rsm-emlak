@@ -38,7 +38,7 @@ const BUSINESS_LEASE_ARTICLES = [
  "Yürürlük ve Nüshalar: Sözleşme taraflarca imzalanarak yürürlüğe girer; kiraya veren, kiracı ve kefil için üç nüsha düzenlenir."
 ];
 
-function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,aval,rent,deposit,packDate,textWords,money,words,escape}){
+function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,aval,buildBalanceSlip,rent,deposit,packDate,textWords,money,words,escape}){
  const company=d.businessTenantType==='company';
  const variant=company?'Şirket':'Şahıs';
  const address=[property.city,property.district,property.address].filter(Boolean).join(' / ');
@@ -116,7 +116,7 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  const articles=[
  ['1- TARAFLAR','Kiraya veren: '+fields(landlord.name,landlord.tc,landlord.phone)+' · Adres: '+(landlord.address||blank), 'Kiracı: '+fields(tenant.name,tenant.tc,tenant.phone)+' · Adres: '+(tenant.address||blank),...guarantors.map(g=>'Müteselsil kefil: '+fields(g.name,g.tc,g.phone)+' · Adres: '+(g.address||blank))],
  ['2- KONU','Taraflar, gayrimenkulün '+d.activity+' iş yeri olarak kullanılmak üzere kiralanması için 6098 sayılı Türk Borçlar Kanunu ve ilgili mevzuat hükümleri çerçevesinde işbu kira sözleşmesini düzenlemişlerdir. Kiraya veren gayrimenkulün kullanımını kiracıya bırakmayı, kiracı kira bedelini ödemeyi ve sözleşme şartlarına uymayı taahhüt eder.'],
- ['3- KİRALANAN YERİN ADRESİ/TAPU BİLGİLERİ',address],
+ ['3- KİRALANAN YERİN ADRESİ/TAPU BİLGİLERİ',address,...[['Ada',property.block],['Parsel',property.parcel],['Bağımsız bölüm',property.unit]].filter(([,value])=>value).map(([label,value])=>label+': '+value)],
  ['4- DEVİR YASAĞI','Gayrimenkul, kiraya verenin yazılı rızası olmaksızın devredilemez, alt kiraya verilemez veya üçüncü kişilerin kullanımına bırakılamaz. Faaliyet konusunun değiştirilmesi yazılı onaya bağlıdır. TBK 322 ve 323 hükümleri saklıdır.'],
  ['5- KİRA MÜDDETİ VE FESİH','Kira süresi '+packDate(d.start)+' – '+packDate(end.toISOString().slice(0,10))+' tarihleri arasında '+duration+' yıldır. Kiracı haklı sebep olmaksızın erken tahliyede üç ay önceden yazılı bildirimde bulunur. Üç aylık güncel kira bedeli tutarında erken tahliye cezai şartı emredici kanun hükümlerinin izin verdiği ölçüde uygulanır. Yeniden kiralama için öngörülen makul süre üç aydır; sorumluluk TBK 325 uyarınca belirlenir. Uygun yeni kiracı bulunması halinde kanuni şartlarla sorumluluk sona erer. Peşin ödemeler ve senetler kalan borca göre mahsuplaştırılır; fazla bedel iade edilir, tahsil edilmemiş senetler iade edilir veya yazılı mutabakatla yeniden düzenlenir. Mükerrer tahsilat yapılamaz. Kiracı süre bitiminden en az 15 gün önce yazılı bildirimde bulunmadıkça sözleşme bir yıl uzar. TBK 325, 346, 347 ve 348 saklıdır.'],
  ['6- KİRA BEDELİ, KİRA ARTIŞI VE ÖDENMESİ','Aylık net kira bedeli '+textWords(rent)+', 12 aylık toplam net kira bedeli '+textWords(annual)+' tutarındadır. '+payment, ...(d.paymentMode==='partial'?['Peşin bedel kira bedeline mahsup edilir; teminat niteliğinde değildir. Kalan kira borcu teminat senedinden bağımsızdır. Ödenmeyen tutar kira borcu olarak kalır. Mükerrer tahsilat yapılamaz.']:[]),'Kira ödemelerinin belgelendirilmesinde ilgili mevzuata uyulur.'+(d.iban?' IBAN: '+d.iban:''),'Yenilenen kira dönemlerinde kira bedeli TBK 344 uyarınca TÜFE on iki aylık ortalamalara göre değişim oranı esas alınarak artırılır. Yıllık kira bedelinin tamamı her yeni kira döneminin başlangıcında peşin olarak ödenir.'],
@@ -141,6 +141,7 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  ].join(''));
  append('Sözleşme',[
   '<h1>KİRA SÖZLEŞMESİ</h1>',
+  ...rows.filter(([label])=>['İmzalanma tarihi / Cinsi','Kira başlangıç tarihi','Aylık kira bedeli','İmza sırasında peşin tahsil edilen'].includes(label)).map(([label,value])=>tableRow(label,value)),
   ...numbered,
   paragraph('İşbu sözleşme '+packDate(d.contractDate)+' tarihinde taraflarca imzalanmıştır.'),
   ...surety
@@ -153,11 +154,11 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   note:note?{...note,date:packDate(note.date)}:null,aval,money,words
  });
 
- if(d.paymentMode==='partial'&&Number(d.balanceAmount)>0&&typeof window.buildApprovedBonoSlip==='function'){
+ if(d.paymentMode==='partial'&&Number(d.balanceAmount)>0){
   const amount=Number(d.balanceAmount);
-  const balanceSlip=window.buildApprovedBonoSlip({
+  const balanceSlip=buildBalanceSlip({
    ownerName:landlord.name,issuerName:tenant.name,t:tenant,avalist:null,
-   printAmount:money(amount),amountInWords:words(Math.floor(amount))+' Türk Lirasını',
+   printAmount:money(amount),amountInWords:businessNoteWords(amount,words),
    noteDate:packDate(d.contractDate),dueDate:packDate(d.balanceDueDate),
    jurisdiction:property.city||'Konya',isLease:'balance'
   });
@@ -171,3 +172,57 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  }
  output.scrollIntoView({behavior:'smooth',block:'start'});
 }
+
+function businessNoteWords(amount, words) {
+ const cents = Math.round(amount * 100);
+ const lira = words(Math.floor(cents / 100));
+ return cents % 100 ? lira + ' Türk Lirası ' + words(cents % 100) + ' Kuruşu' : lira + ' Türk Lirasını';
+}
+
+function installBusinessFixturePicker() {
+ const form = document.getElementById('businessFixtures');
+ const details = form.querySelector('details');
+ const list = form.querySelector('#businessFixtureChoices');
+ const field = form.querySelector('textarea');
+ const names = ['Armatürler','Kalorifer petekleri','Camlar','Aynalar','Prizler','Kapılar','Kombi','Aspiratör'];
+ const lines = () => field.value.split(/\r?\n/).filter(line => line.trim());
+ function refresh() {
+  list.replaceChildren();
+  for (const name of names) {
+   const matches = line => line === name || line.startsWith(name + ' · ');
+   const current = lines().find(matches);
+   const parts = current?.split(' · ') || [];
+   const row = document.createElement('div');
+   const label = document.createElement('label');
+   const check = document.createElement('input');
+   check.type = 'checkbox';
+   check.checked = Boolean(current);
+   label.append(check, name);
+   const qty = document.createElement('input');
+   qty.type = 'number';
+   qty.min = '1';
+   qty.value = String(parseInt(parts[1],10) || 1);
+   qty.setAttribute('aria-label', name + ' adedi');
+   const state = document.createElement('input');
+   state.value = parts.slice(2).join(' · ') || 'Sağlam';
+   state.setAttribute('aria-label', name + ' durumu');
+   function sync() {
+    qty.disabled = state.disabled = !check.checked;
+    qty.required = state.required = check.checked;
+    const remaining = lines().filter(line => !matches(line));
+    if (check.checked) remaining.push([name, qty.value + ' adet', state.value.trim()].join(' · '));
+    field.value = remaining.join('\n');
+   }
+   qty.disabled = state.disabled = !check.checked;
+   qty.required = state.required = check.checked;
+   check.addEventListener('change',sync);
+   qty.addEventListener('input',sync);
+   state.addEventListener('input',sync);
+   row.append(label,qty,state);
+   list.append(row);
+  }
+ }
+ details.addEventListener('toggle',()=>{ if(details.open) refresh(); });
+ field.addEventListener('input',()=>{ if(details.open) refresh(); });
+}
+installBusinessFixturePicker();
