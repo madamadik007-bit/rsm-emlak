@@ -143,7 +143,7 @@ body.printing-contract #contractPrintOnly{display:block!important;margin:0!impor
 #contractPrintOnly #saleOutput .sale-sig strong,#contractPrintOnly #saleOutput .sale-sig-id,#contractPrintOnly #saleOutput .sale-sig-line{font-size:12pt!important;white-space:normal}
 #contractPrintOnly h3{break-after:avoid}
 }
-</style><script defer src="/konut-paket.js?v=11"></script><script defer src="/isyeri-paket.js?v=6"></script><style>
+</style><script defer src="/konut-paket.js?v=11"></script><script defer src="/isyeri-paket.js?v=7"></script><style>
 .packet-page.housing-sheet{position:relative;display:block;box-sizing:border-box;width:595.276pt!important;height:841.89pt!important;min-height:0!important;padding:0!important;border:0;max-width:none!important;overflow:hidden}
 .packet-page.housing-sheet.housing-note{width:841.89pt!important;height:595.276pt!important;page:housingNote}
 body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .business-note-info{display:none}
@@ -211,8 +211,9 @@ body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .busin
 </div></div><label class="full" id="paymentDayField">Kira ödeme günü<select name="paymentDay" required><option value="">Gün seçin</option></select><small class="hint">Yalnızca aylık ödeme seçildiğinde sözleşmeye eklenir.</small></label><label>Ödeme IBAN'ı <input name="iban" placeholder="TR otomatik eklenir" autocapitalize="characters" spellcheck="false"></label>
 <div class="full" style="border-top:1px solid #dce5ee;margin-top:8px;padding-top:12px"><h3>Kira Güvence Senedi ve Aval</h3>
 <p class="hint business-note-info">Bono ve tahliye taahhütnamesi, sözleşmedeki bilgilerle otomatik hazırlanır.</p></div>
-<details id="leaseAvalOptions"><summary>Aval bilgisi (isteğe bağlı)</summary><label>Senette aval veren (isteğe bağlı) <select name="aval"><option value="">Aval veren seçilmedi</option></select><small class="hint">Aval veren, bonodaki “Kefil / Avalist / İmza” alanını imzalar.</small></label></details><label>DASK poliçe numarası <input name="contractDask" placeholder="Taşınmaz kaydından otomatik gelir"></label><label class="full">Teslim edilen demirbaşlar (EK-1) <textarea name="fixtures" rows="10"></textarea>
-<small class="hint">Her satıra bir demirbaş yazın. EK-1’de sağlam kalemler virgülle listelenir. Özel bir durum varsa “Vitrin – çatlak” gibi yazın.</small></label>
+<details id="leaseAvalOptions"><summary>Aval bilgisi (isteğe bağlı)</summary><label>Senette aval veren (isteğe bağlı) <select name="aval"><option value="">Aval veren seçilmedi</option></select><small class="hint">Aval veren, bonodaki “Kefil / Avalist / İmza” alanını imzalar.</small></label></details><label>DASK poliçe numarası <input name="contractDask" placeholder="Taşınmaz kaydından otomatik gelir"></label><fieldset class="full hidden" id="businessFixtures" disabled><legend>EK-1 Demirbaş Teslim Tutanağı</legend>
+<details><summary>Demirbaş seç, adet ve durum gir</summary><div class="grid" id="businessFixtureChoices"></div></details>
+<label>Seçilen demirbaşlar ve ek teslim notları<textarea name="fixtures" rows="4"></textarea></label></fieldset>
 <fieldset class="full hidden" id="housingFixtures"><legend>Teslim edilen demirbaşlar (EK-1)</legend>
 <label>Demirbaş listesi<textarea name="housingFixtureList" rows="10" aria-describedby="housingFixtureHelp"></textarea></label>
 <p class="hint" id="housingFixtureHelp">Her satıra bir demirbaş yazın. EK-1’de sağlam kalemler virgülle listelenir. Özel bir durum varsa “Evye – çizik” gibi yazın.</p>
@@ -338,6 +339,7 @@ function updateCalculation(){
   let summary='<b>Aylık kira:</b> '+money(amount)+' ('+words(amount)+' Türk Lirası)';
   if(isBusiness&&amount>0){
    summary+='<br><b>12 aylık kira toplamı:</b> '+money(annual);
+   if(guarantors.some(Boolean))summary+='<br><b>Azami kefalet tutarı:</b> '+money(annual);
    if(mode==='full')summary+='<br><b>Peşin tahsil edilecek:</b> '+money(annual);
    if(mode==='partial')summary+='<br><b>Peşin tahsil:</b> '+money(upfront)+'<br><b>Kalan bakiye:</b> '+money(balance);
   }
@@ -512,10 +514,7 @@ function generateBusinessLease(){
  if(rent<=0||deposit<0||deposit>limit||totalSecurity>limit+0.01){alert('Aylık kira pozitif olmalı; nakit depozito ve teminat senedi toplamı üç aylık kira sınırını aşmamalıdır.');return;}
  const note=noteAmount>0?{amount:noteAmount,date:d.contractDate,city:p.city||'________________'}:null;
  const gs=guarantors.filter(Boolean).map(person).filter(Boolean);
- d.guaranteeAmount=parseTL(d.guarantorMax);
- if(gs.length&&d.guarantorMax?.trim()&&d.guaranteeAmount<=0){
-  alert('Azami kefalet tutarı sıfırdan büyük olmalı veya alan boş bırakılmalıdır.');return;
- }
+ d.guaranteeAmount=annualRent;
  const businessAmountInWords=value=>{
   const cents=Math.round(value*100);
   const kuruş=cents%100;
@@ -523,7 +522,7 @@ function generateBusinessLease(){
  };
  try{
   renderBusinessLease({output,d,property:p,landlord:l,tenant:t,guarantors:gs,note,
-   aval:note?person(d.aval):null,rent,deposit,packDate,textWords:businessAmountInWords,money,words,escape});
+   buildBalanceSlip:buildApprovedBonoSlip,aval:note?person(d.aval):null,rent,deposit,packDate,textWords:businessAmountInWords,money,words,escape});
  }catch(error){
   output.replaceChildren();output.classList.add('hidden');alert(error.message);
  }
@@ -552,6 +551,7 @@ const fixedHousingFixtures=[
 ];
 let fixturesPropertyId='',suggestedFixtures='';
 function suggestedFixtureText(p){
+ if(cf.elements.type.value==='İşyeri')return String(p?.fixtures||'');
  const lines=new Map();
  for(const line of [...fixedHousingFixtures,...housingFixtureLines(p?.fixtures)]){
   lines.set(line.toLocaleLowerCase('tr-TR'),line);
@@ -562,6 +562,7 @@ function leaseFixtureField(){
  return cf.elements.type.value==='Konut'?cf.elements.housingFixtureList:cf.elements.fixtures;
 }
 function setSuggestedFixtures(p){
+ $('businessFixtures').querySelector('details').open=false;
  fixturesPropertyId=p?.id||'';
  suggestedFixtures=suggestedFixtureText(p);
  leaseFixtureField().value=suggestedFixtures;
@@ -605,6 +606,8 @@ function updateBusinessOptions(){
  $('leaseTenantPerson').classList.toggle('hidden',company);
  cf.elements.contractDask.disabled=business;
  cf.elements.contractDask.closest('label').classList.toggle('hidden',business);
+ cf.elements.guarantorMax.disabled=business;
+ cf.elements.guarantorMax.closest('label').classList.toggle('hidden',business);
  cf.elements.guarantorEnd.disabled=business;
  cf.elements.guarantorEnd.closest('label').classList.toggle('hidden',business);
  const avalOptions=$('leaseAvalOptions');
@@ -636,7 +639,9 @@ cf.elements.type.addEventListener('change',()=>{const isBusiness=cf.elements.typ
  $('housingFixtures').classList.toggle('hidden',isBusiness);
  $('housingDataWarnings').textContent='';
  cf.elements.fixtures.disabled=!isBusiness;
- cf.elements.fixtures.closest('label').classList.toggle('hidden',!isBusiness);
+ $('businessFixtures').classList.toggle('hidden',!isBusiness);
+ $('businessFixtures').disabled=!isBusiness;
+ $('businessFixtures').querySelector('details').open=false;
  updateBusinessOptions();
  updateBusinessPaymentFields();
  $('leaseDepositHint').textContent=isBusiness?'Yalnızca nakit depozito tutarını girin. Boş veya 0 ise nakit depozito kararlaştırılmamıştır; bono kalan üç aylık sınır üzerinden otomatik hesaplanır.':'Yalnızca alınan tutarı girin. Boş veya 0 ise sözleşmede depozito alınmadığı yazılır.';
