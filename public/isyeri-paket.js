@@ -1,3 +1,8 @@
+function leasePaymentText(d){
+ if(d.paymentMode==='full')return 'Yıllık kira bedeli '+(d._annualWords||'')+' sözleşmenin imzalanması sırasında peşin olarak tahsil edilmiştir.';
+ if(d.paymentMode==='partial')return 'Yıllık kira bedeli '+(d._annualWords||'')+' tutarının '+(d._upfrontWords||'')+' kısmı sözleşmenin imzalanması sırasında peşin olarak tahsil edilmiştir. Kalan '+(d._balanceWords||'')+' kira borcu '+(d._balanceDate||'')+' tarihinde ödenecektir.';
+ return 'Aylık kira bedeli, her ayın '+(d.paymentDay||'...')+'. günü kiraya verenin bildirdiği banka hesabına yatırılacaktır.';
+}
 const BUSINESS_LEASE_ARTICLES = [
  "Kullanım Amacı: Kiracı, kiralananı yalnızca yukarıda belirtilen faaliyet için kullanır; kiraya verenin yazılı izni olmadan faaliyet konusunu veya kullanım amacını değiştiremez.",
  "Özenle Kullanım ve Komşuluk Hukuku: Kiracı, kiralananı ve ortak alanları özenle kullanır; diğer kullanıcılara ve komşulara saygı gösterir, gürültü, koku, atık ve benzeri etkilerden doğan zararlardan TBK m. 316 uyarınca sorumludur.",
@@ -98,15 +103,18 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   ['Kiraya verenin tebligat adresi',landlord.address],...tenantRows,
   ['Kiralananın açık adresi',address],['Kullanım amacı ve faaliyet konusu',d.activity],
   ['Aylık kira bedeli',textWords(rent)],
-  ['Kira ödeme günü',leasePaymentText(d)+(d.iban?' · IBAN: '+d.iban:'')],
+  ['Kira başlangıç tarihi',packDate(d.start)],
+  ['Kira ödeme koşulu',leasePaymentText({...d,_annualWords:textWords(rent*12),_upfrontWords:textWords(d.upfrontPaid||0),_balanceWords:textWords(d.balanceAmount||0),_balanceDate:packDate(d.balanceDueDate)})+(d.iban?' · IBAN: '+d.iban:'')],
+  ...(d.paymentMode==='full'||d.paymentMode==='partial'?[['İmza sırasında peşin tahsil edilen',textWords(d.upfrontPaid)]]:[]),
+  ...(d.paymentMode==='partial'?[['İleri tarihte ödenecek bakiye',textWords(d.balanceAmount)],['Bakiye ödeme tarihi',packDate(d.balanceDueDate)]]:[]),
   ['Kira artış oranı','TÜFE 12 aylık ortalamalara göre değişim oranı (TBK m. 344)'],
   ['Kira süresi',packDate(d.start)+' – '+packDate(end.toISOString().slice(0,10))+' ('+duration+' yıl)'],
   ...(dask?[['DASK poliçe no',dask]]:[]),
-  ...(d.prepaid12?[['12 aylık peşin kira bedeli',textWords(rent*12)]]:[]),
   ['Teslim edilen demirbaşlar','EK-1 Demirbaş ve Sayaç Teslim Tutanağı']
  ];
 
  const articles=BUSINESS_LEASE_ARTICLES.slice();
+ articles[10]='Kira ve Ödeme: '+leasePaymentText({...d,_annualWords:textWords(rent*12),_upfrontWords:textWords(d.upfrontPaid||0),_balanceWords:textWords(d.balanceAmount||0),_balanceDate:packDate(d.balanceDueDate)})+(d.iban?' Ödemeler '+d.iban+' IBAN numaralı hesaba yapılacaktır.':'');
  articles[2]+=' İş yeri kiralarında kiraya veren, haklı sebep olmadıkça kira ilişkisinin devrine rıza vermekten kaçınamaz (TBK m. 323).';
  articles[11]='KDV, Stopaj ve Vergi Yükümlülükleri: Taraflarca kararlaştırılan aylık kira bedeli net tutardır. Kiralanan taşınmazın iş yeri olarak kullanılmasından doğan veya mevzuat gereği tahakkuk edecek her türlü gelir vergisi stopajı, KDV, damga vergisi ve benzeri mali yükümlülükler münhasıran kiracıya aittir; kiraya verenin bu kalemlerden dolayı herhangi bir ödeme veya kesinti sorumluluğu bulunmamaktadır. Stopaj kesintisi yapılması gereken hâllerde kiracı, kesinti tutarını net kira bedeline ekleyerek brüt tutar üzerinden ilgili vergi dairesine beyan edip ödemek ve ödeme belgesini kiraya verene sunmakla yükümlüdür. Kiraya verenin eline her ay kesintisiz olarak yukarıda yazılı net kira bedeli geçecektir.';
  articles[13]=deposit>0
@@ -120,7 +128,6 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  articles[22]='Uzama ve Fesih: Kiracı, belirli sürenin bitiminden en az 15 gün önce yazılı bildirimde bulunmadıkça sözleşme aynı koşullarla bir yıl uzar. Kiraya veren, yalnız sözleşme süresinin bitimine dayanarak sözleşmeyi sona erdiremez. TBK m. 347, 348 ve 350 hükümleri saklıdır.';
  articles[31]='Yürürlük ve Nüshalar: Sözleşme taraflarca imzalanarak yürürlüğe girer. Kiraya veren, kiracı ve varsa her kefil için birer nüsha düzenlenir.';
  if(company)articles.splice(16,0,'Temsil ve Yetki: Şirket adına imza atan kişi temsil yetkisini beyan eder. Kiracı, geçerli imza sirkülerini veya yetkiyi gösteren belgeyi kiraya verene sunar. Yetkisiz temsil hâlinde TBK m. 46 ve 47 uygulanır.');
- if(d.prepaid12)articles.push('Peşin Kira: Kiracı, 12 aylık kira bedeli olan '+textWords(rent*12)+' tutarını sözleşme imza tarihinde peşin olarak ödemeyi kabul eder.');
   if(d.extra&&d.extra.trim())articles.push('Ek Özel Şartlar: '+d.extra.trim());
  const numbered=articles.map((article,i)=>paragraph('Madde '+(i+1)+' - '+article));
  const surety=guarantors.map(g=>[
@@ -148,6 +155,19 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   note:note?{...note,date:packDate(note.date)}:null,aval,money,words
  });
 
+ if(d.paymentMode==='partial'&&Number(d.balanceAmount)>0&&typeof window.buildApprovedBonoSlip==='function'){
+  const amount=Number(d.balanceAmount);
+  const balanceSlip=window.buildApprovedBonoSlip({
+   ownerName:landlord.name,issuerName:tenant.name,t:tenant,avalist:null,
+   printAmount:money(amount),amountInWords:words(Math.floor(amount))+' Türk Lirasını',
+   noteDate:packDate(d.contractDate),dueDate:packDate(d.balanceDueDate),
+   jurisdiction:property.city||'Konya',isLease:'balance'
+  });
+  const notePage=document.createElement('article');
+  notePage.className='packet-page packet-note-sheet';
+  notePage.innerHTML='<div class="rsm-bono-sheet">'+balanceSlip+'</div>';
+  output.append(notePage);
+ }
  for(const [i,page] of pages.entries()){
   page.querySelector('.business-page-number').textContent=page.dataset.section+' · Kiracı: '+variant+' · Sayfa '+(i+1)+' / '+pages.length;
  }
