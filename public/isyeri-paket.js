@@ -96,7 +96,6 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  const end=new Date(d.start+'T00:00:00Z');
  end.setUTCFullYear(end.getUTCFullYear()+duration);
  end.setUTCDate(end.getUTCDate()-1);
- const dask=d.contractDask||property.dask;
  const rows=[
   ['İmzalanma tarihi / Cinsi',packDate(d.contractDate)+' / Çatılı iş yeri'],
   ['Kiraya veren · Ad soyad / T.C. / Telefon',fields(landlord.name,landlord.tc,landlord.phone)],
@@ -109,7 +108,6 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   ...(d.paymentMode==='partial'?[['İleri tarihte ödenecek bakiye',textWords(d.balanceAmount)],['Bakiye ödeme tarihi',packDate(d.balanceDueDate)]]:[]),
   ['Kira artış oranı','TÜFE 12 aylık ortalamalara göre değişim oranı (TBK m. 344)'],
   ['Kira süresi',packDate(d.start)+' – '+packDate(end.toISOString().slice(0,10))+' ('+duration+' yıl)'],
-  ...(dask?[['DASK poliçe no',dask]]:[]),
   ['Teslim edilen demirbaşlar','EK-1 Demirbaş ve Sayaç Teslim Tutanağı']
  ];
 
