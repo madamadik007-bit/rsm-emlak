@@ -152,9 +152,9 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  const details=[
   ['İmalathane boya durumu',d.businessWorkshopPaint],['İdari bina boya durumu',d.businessOfficePaint],
   ...(crane?[['Vinç kapasitesi (ton)',d.craneCapacity],['Vinç marka/model',d.craneModel],['Vinç seri no',d.craneSerial],['Vinç son muayene',d.craneInspection]]:[]),
-  ['Elektrik sayaç no / endeks',[d.businessElectricNo,d.electricMeter].filter(Boolean).join(' / ')],
-  ['Su sayaç no / endeks',[d.businessWaterNo,d.waterMeter].filter(Boolean).join(' / ')],
-  ['Doğalgaz sayaç no / endeks',[d.businessGasNo,d.gasMeter].filter(Boolean).join(' / ')],
+  ['Elektrik sayaç no / endeks',d.businessElectricNo],
+  ['Su sayaç no / endeks',d.businessWaterNo],
+  ['Doğalgaz sayaç no / endeks',d.businessGasNo],
   ['Anahtar adedi',d.businessKeys],['Mevcut hasar ve eksikler',d.businessDamage]
  ];
  append('EK-1', [heading('EK-1 DEMİRBAŞ VE TESLİM TUTANAĞI'),tableRow('Adres',address),tableRow('Teslim tarihi',packDate(d.start)),
@@ -171,12 +171,12 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   const page=document.createElement('article');
   page.className='packet-page packet-note-sheet';
   page.innerHTML='<div class="rsm-bono-sheet">'+buildBalanceSlip({ownerName:landlord.name,issuerName:tenant.name,t:tenant,
-   avalist:kind==='security'?aval:null,printAmount:money(amount),amountInWords:businessNoteWords(amount,words),
+   avalist:aval,printAmount:money(amount),amountInWords:businessNoteWords(amount,words),
    noteDate:packDate(d.contractDate),dueDate,number,jurisdiction:property.city||'Konya',isLease:kind})+'</div>';
   output.append(page);
   if(page.scrollHeight>page.clientHeight+2)throw new Error('Senet bilgileri sayfaya sığmıyor. Adres ve taraf bilgilerini kontrol edin.');
  }
- if(note)addNote(note.amount,'Görüldüğünde','security',d.businessNoteNo);
+ if(note)addNote(note.amount,'','security',d.businessNoteNo);
  if(balanceNote)addNote(d.balanceAmount,packDate(d.balanceDueDate),'balance',d.businessBalanceNo);
  for(const [i,page] of pages.entries()){
   page.querySelector('.business-page-number').textContent=page.dataset.section+' · Kiracı: '+variant+' · Sayfa '+(i<mainCount?i+1:i-mainCount+1)+' / '+(i<mainCount?mainCount:pages.length-mainCount);
