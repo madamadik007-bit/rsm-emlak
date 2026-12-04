@@ -54,7 +54,6 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  }
  const end=anniversary(duration,-1), periodEnd=anniversary(1,-1), renewal=anniversary(1);
  const annual=Math.round(rent*100)*12/100;
- const paid=d.businessReceipt==='paid';
  const balanceNote=d.paymentMode==='partial' && d.businessBalanceNote!=='no';
  const contact=(role,who)=>role+': '+[who.name,who.tc&&'T.C. / Vergi No: '+who.tc,who.taxOffice&&'Vergi dairesi: '+who.taxOffice,who.address&&'Adres: '+who.address,who.phone&&'Tel: '+who.phone].filter(Boolean).join(' · ');
  const articles=[
@@ -84,9 +83,9 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   ["6- KİRA BEDELİ, KİRA ARTIŞI VE ÖDENMESİ",
    `Sözleşmenin yürürlüğe girdiği tarih itibarıyla aylık net kira bedeli ${textWords(rent)} olup 12 aylık toplam net kira bedeli ${textWords(annual)} tutarındadır. Söz konusu kira bedeli ${packDate(periodEnd)} tarihine kadar geçerlidir.`,
    ...(d.paymentMode==='monthly' ? ['Aylık net kira bedeli her ayın '+d.paymentDay+'. günü ödenecektir.'] : [
-   (d.paymentMode==='full'?'Yıllık kira bedelinin tamamı olan '+textWords(annual):'Yıllık kira bedelinin '+textWords(d.upfrontPaid)+' tutarındaki kısmı')+', '+packDate(d.contractDate)+' tarihinde kiraya verene peşin olarak '+(paid?'ödenmiştir. Kiraya veren, belirtilen bedeli tahsil ettiğini kabul ve beyan eder.':'ödenecektir.'),
+   (d.paymentMode==='full'?'Yıllık kira bedelinin tamamı olan '+textWords(annual):'Yıllık kira bedelinin '+textWords(d.upfrontPaid)+' tutarındaki kısmı')+', '+packDate(d.contractDate)+' tarihinde kiraya verene peşin olarak ödenmiştir. Kiraya veren, belirtilen bedeli tahsil ettiğini kabul ve beyan eder.',
    ...(d.paymentMode==='partial'?[ `Yıllık kira bedelinden kalan ${textWords(d.balanceAmount)} tutarındaki kira borcu, ${packDate(d.balanceDueDate)} tarihinde ödenecektir.`+(balanceNote?' Söz konusu kira borcu karşılığında aynı tutarda ve aynı vadeli kira bedeli senedi düzenlenmiştir.':''),
-   (paid?'Peşin ödenen bedel doğrudan kira bedeline mahsup edilmiş olup':'Peşin ödenecek bedel doğrudan kira bedeline mahsup edilecek olup')+' depozito veya teminat niteliğinde değildir.'+(balanceNote?' Kalan kira borcu karşılığında düzenlenen senet, teminat senedinden bağımsızdır.':''),
+   'Peşin ödenen bedel doğrudan kira bedeline mahsup edilmiş olup depozito veya teminat niteliğinde değildir.'+(balanceNote?' Kalan kira borcu karşılığında düzenlenen senet, teminat senedinden bağımsızdır.':''),
    balanceNote?`Kiracı, belirtilen ödeme planına ve ödeme tarihlerine uymakla yükümlüdür. Senedin vadesinde ödenmemesi hâlinde ödenmeyen tutar kira borcu olarak kalır. Kiraya verenin kanuni takip ve tahliye hakları saklıdır. Aynı borç için mükerrer tahsilat yapılamaz.`:'Kiracı, belirtilen ödeme planına ve ödeme tarihlerine uymakla yükümlüdür. Kiraya verenin kanuni takip ve tahliye hakları saklıdır. Aynı borç için mükerrer tahsilat yapılamaz.'] : []),
    `Belirtilen ödeme planı dışında, bu kira dönemine ilişkin ayrıca aylık kira bedeli talep edilmeyecektir.`]),
    `Kira ödemelerinin belgelendirilmesinde ilgili mevzuat hükümlerine uyulacaktır.`,
@@ -139,7 +138,7 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
  append('Sözleşme',[
   '<h1>KİRA SÖZLEŞMESİ</h1>',
   tableRow('Başlangıç tarihi',packDate(d.start)),
-  ...(d.paymentMode==='monthly'?[]:[tableRow(paid?'Peşin alınan':'Peşin ödenecek',textWords(d.upfrontPaid))]),
+  ...(d.paymentMode==='monthly'?[]:[tableRow('Peşin alınan',textWords(d.upfrontPaid))]),
   ...numbered,
   ...(d.extra?.trim()?[paragraph(d.extra.trim())]:[]),
   paragraph('İşbu sözleşme '+packDate(d.contractDate)+' tarihinde iki nüsha olarak düzenlenmiştir.'),
@@ -161,23 +160,21 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
   tableRow('Kiraya veren',landlord.name),tableRow('Kiracı',tenant.name),...fixtureLines.map(paragraph),
   ...details.filter(([,value])=>value).map(([label,value])=>tableRow(label,value)),
   paragraph('İade kontrol tarihi: __________ · İadedeki durum ve eksikler: ________________________')],leaseSignatures);
- if(d.businessEviction==='yes'){
-  const attachments=document.createElement('div');
-  appendLeaseAttachments({drawing:createLeaseSheets(attachments),address,landlord,tenant,company,business:true,
-   fixtureList:'',deliveryDate:packDate(d.start),meters:[],note:null,aval:null,money,words});
-  output.append(attachments.lastElementChild);
- }
- function addNote(amount,dueDate,kind,number){
+ const attachments=document.createElement('div');
+ appendLeaseAttachments({drawing:createLeaseSheets(attachments),address,landlord,tenant,company,business:true,
+  fixtureList:'',deliveryDate:packDate(d.start),meters:[],note:null,aval:null,money,words});
+ output.append(attachments.lastElementChild);
+ function addNote(amount,dueDate,kind){
   const page=document.createElement('article');
   page.className='packet-page packet-note-sheet';
   page.innerHTML='<div class="rsm-bono-sheet">'+buildBalanceSlip({ownerName:landlord.name,issuerName:tenant.name,t:tenant,
    avalist:aval,printAmount:money(amount),amountInWords:businessNoteWords(amount,words),
-   noteDate:packDate(d.contractDate),dueDate,number,jurisdiction:property.city||'Konya',isLease:kind})+'</div>';
+   noteDate:packDate(d.contractDate),dueDate,jurisdiction:property.city||'Konya',isLease:kind})+'</div>';
   output.append(page);
   if(page.scrollHeight>page.clientHeight+2)throw new Error('Senet bilgileri sayfaya sığmıyor. Adres ve taraf bilgilerini kontrol edin.');
  }
- if(note)addNote(note.amount,'','security',d.businessNoteNo);
- if(balanceNote)addNote(d.balanceAmount,packDate(d.balanceDueDate),'balance',d.businessBalanceNo);
+ if(note)addNote(note.amount,'','security');
+ if(balanceNote)addNote(d.balanceAmount,packDate(d.balanceDueDate),'balance');
  for(const [i,page] of pages.entries()){
   page.querySelector('.business-page-number').textContent=page.dataset.section+' · Kiracı: '+variant+' · Sayfa '+(i<mainCount?i+1:i-mainCount+1)+' / '+(i<mainCount?mainCount:pages.length-mainCount);
  }
