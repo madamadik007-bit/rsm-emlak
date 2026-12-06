@@ -147,19 +147,13 @@ function renderBusinessLease({output,d,property,landlord,tenant,guarantors,note,
 
  const mainCount=pages.length;
  const fixtureLines=(d.fixtures||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const crane=fixtureLines.some(line=>/^Tavan vinci(?: · |$)/.test(line));
- const details=[
-  ['İmalathane boya durumu',d.businessWorkshopPaint],['İdari bina boya durumu',d.businessOfficePaint],
-  ...(crane?[['Vinç kapasitesi (ton)',d.craneCapacity],['Vinç marka/model',d.craneModel],['Vinç seri no',d.craneSerial],['Vinç son muayene',d.craneInspection]]:[]),
-  ['Elektrik sayaç no / endeks',d.businessElectricNo],
-  ['Su sayaç no / endeks',d.businessWaterNo],
-  ['Doğalgaz sayaç no / endeks',d.businessGasNo],
-  ['Anahtar adedi',d.businessKeys],['Mevcut hasar ve eksikler',d.businessDamage]
- ];
  append('EK-1', [heading('EK-1 DEMİRBAŞ VE TESLİM TUTANAĞI'),tableRow('Adres',address),tableRow('Teslim tarihi',packDate(d.start)),
-  tableRow('Kiraya veren',landlord.name),tableRow('Kiracı',tenant.name),...fixtureLines.map(paragraph),
-  ...details.filter(([,value])=>value).map(([label,value])=>tableRow(label,value)),
-  paragraph('İade kontrol tarihi: __________ · İadedeki durum ve eksikler: ________________________')],leaseSignatures);
+  tableRow('Kiraya veren',landlord.name),tableRow('Kiracı',tenant.name),
+  tableRow('Elektrik sayaç no / endeks',d.businessElectricNo),
+  tableRow('Su sayaç no / endeks',d.businessWaterNo),
+  tableRow('Doğalgaz sayaç no / endeks',d.businessGasNo),
+  heading('Demirbaşlar'),...(fixtureLines.length?fixtureLines:[blank]).map(paragraph)
+ ],leaseSignatures);
  const attachments=document.createElement('div');
  appendLeaseAttachments({drawing:createLeaseSheets(attachments),address,landlord,tenant,company,business:true,
   fixtureList:'',deliveryDate:packDate(d.start),meters:[],note:null,aval:null,money,words});
@@ -188,59 +182,3 @@ function businessNoteWords(amount, words) {
  const lira = words(Math.floor(cents / 100));
  return cents % 100 ? lira + ' Türk Lirası ' + words(cents % 100) + ' Kuruşu' : lira + ' Türk Lirasını';
 }
-
-function installBusinessFixturePicker() {
- const form = document.getElementById('businessFixtures');
- const details = form.querySelector('details');
- const list = form.querySelector('#businessFixtureChoices');
- const field = form.querySelector('textarea');
- const names = ['Tavan vinci','Elektrik panosu','Mutfak dolapları','WC dolapları','Klima','Isıtma sistemi','Yangın tesisatı','Kepenk','Otomatik kapı','Aydınlatma','Su tesisatı','Armatürler','Kalorifer petekleri','Camlar','Aynalar','Prizler','Kapılar','Kombi','Aspiratör'];
- const lines = () => field.value.split(/\r?\n/).filter(line => line.trim());
- function craneFields(){
-  const pane=form.querySelector('[data-crane]');
-  pane.hidden=!lines().some(line=>/^Tavan vinci(?: · |$)/.test(line));
-  pane.disabled=pane.hidden;
- }
- function refresh() {
-  craneFields();
-  list.replaceChildren();
-  for (const name of names) {
-   const matches = line => line === name || line.startsWith(name + ' · ');
-   const current = lines().find(matches);
-   const parts = current?.split(' · ') || [];
-   const row = document.createElement('div');
-   const label = document.createElement('label');
-   const check = document.createElement('input');
-   check.type = 'checkbox';
-   check.checked = Boolean(current);
-   label.append(check, name);
-   const qty = document.createElement('input');
-   qty.type = 'number';
-   qty.min = '1';
-   qty.value = String(parseInt(parts[1],10) || 1);
-   qty.setAttribute('aria-label', name + ' adedi');
-   const state = document.createElement('input');
-   state.value = parts.slice(2).join(' · ') || 'Sağlam';
-   state.setAttribute('aria-label', name + ' durumu');
-   function sync() {
-    qty.disabled = state.disabled = !check.checked;
-    qty.required = state.required = check.checked;
-    const remaining = lines().filter(line => !matches(line));
-    if (check.checked) remaining.push([name, qty.value + ' adet', state.value.trim()].join(' · '));
-    field.value = remaining.join('\n');
-    craneFields();
-   }
-   qty.disabled = state.disabled = !check.checked;
-   qty.required = state.required = check.checked;
-   check.addEventListener('change',sync);
-   qty.addEventListener('input',sync);
-   state.addEventListener('input',sync);
-   row.append(label,qty,state);
-   list.append(row);
-  }
- }
- details.addEventListener('toggle',()=>{ if(details.open) refresh(); });
- field.addEventListener('input',()=>{ craneFields(); if(details.open) refresh(); });
- form.closest('form').addEventListener('change',craneFields);
-}
-installBusinessFixturePicker();
