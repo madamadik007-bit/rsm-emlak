@@ -166,7 +166,11 @@ body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .busin
 .business-handwriting{height:54pt;background:repeating-linear-gradient(to bottom,transparent 0 17pt,#999 17pt 18pt);margin-bottom:5pt}
 #docOutput:has(>.business-sheet){max-width:100%;overflow-x:auto}
 #docOutput>.business-sheet{zoom:var(--housing-preview-scale,1)}
-</style></head><body><header><h1>RSM EMLAK</h1><p>Kişiler • Taşınmazlar • Talepler • Sözleşmeler • Belgeler ve Tutanaklar</p></header><main><div class="notice noprint"><b>RSM Emlak · Kalıcı kayıt sistemi</b> — Kayıtlar hesabınıza bağlı olarak saklanır. <a href="/signout-with-chatgpt?return_to=/" target="_top">Çıkış</a></div><div class="noprint" style="margin-bottom:16px"><p id="storageStatus" role="status" aria-live="polite">Kayıtlarınız yükleniyor…</p><div class="actions"><button type="button" id="backupExport" class="secondary">Kayıt yedeğini indir</button><button type="button" id="backupImport" class="secondary">Yedekten kayıt ekle</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div><p class="hint">Kişiler ve taşınmazlar bütün bölümlerde ortak kullanılır. İsterseniz kayıtlarınızın ayrıca yedeğini indirebilirsiniz.</p><div class="json-upload-panel" style="background:#fff;border:1px solid #cbd6e1;border-radius:10px;padding:14px;margin-top:12px;max-width:650px"><label for="jsonUploadFile"><strong>JSON dosyası yükle</strong></label><input id="jsonUploadFile" type="file" accept=".json,application/json" aria-describedby="jsonUploadHelp" style="margin-top:8px"><p id="jsonUploadHelp" class="hint">Tabletinizden bir RSM Emlak kayıt JSON dosyası seçin. Dosya kontrol edilip onayınız alınmadan kayıt eklenmez. Mevcut kayıtlar silinmez. Uygulama kodu veya farklı biçimdeki JSON dosyaları yüklenmez.</p></div></div><nav class="noprint"><button data-tab="people" class="active">Kişiler</button><button data-tab="properties">Taşınmazlar</button><button data-tab="requests">Talepler</button><button data-tab="contracts">Sözleşmeler</button><button data-tab="documents">Belgeler ve Tutanaklar</button></nav><section id="peoplePanel"><h2>Kişiler</h2><form id="peopleForm"><div class="grid"><label>Adı soyadı <input name="name" required placeholder="Örnek: Ahmet Yılmaz"></label><label>T.C. kimlik numarası <input name="tc" inputmode="numeric" maxlength="11" placeholder="11 haneli"></label><label>Telefon <input name="phone" type="tel" placeholder="05xx ..."></label><label class="full">Adres <textarea name="address"></textarea></label><div class="full"><b>Kişinin rolleri</b><div id="roleChoices"><label class="inline"><input type="checkbox" name="roles" value="Ev sahibi"> Ev sahibi</label><label class="inline"><input type="checkbox" name="roles" value="Kiracı"> Kiracı</label><label class="inline"><input type="checkbox" name="roles" value="Kefil"> Kefil</label><label class="inline"><input type="checkbox" name="roles" value="Eş"> Eş</label></div></div><label id="spouseRelation" class="hidden">Kimin eşi? <select name="spouse"><option value="">Kişi seçiniz</option></select></label></div><div class="actions"><button type="submit">Kişiyi kaydet</button><button type="button" class="secondary" id="resetPeople">Yeni kişi</button></div></form><p id="personSaveStatus" role="status" aria-live="polite"></p><h3>Kayıtlı kişiler</h3><div id="peopleList"></div><details id="archivedPeople" class="hidden"><summary>Arşivlenen kişiler</summary><div id="archivedPeopleList"></div></details></section><section id="propertiesPanel" class="hidden"><h2>Taşınmazlar</h2><form id="propertyForm"><div class="grid"><label>Taşınmaz adı <input name="title" required placeholder="Örnek: Sakarya Mah. Daire 2"></label><label>Taşınmaz türü <select name="type"><option>Konut</option><option>İş yeri</option></select></label><label>İl <input name="city" placeholder="Konya"></label><label>İlçe <input name="district" placeholder="Selçuklu"></label><label class="full">Tam adres <textarea name="address" required></textarea></label><label>Ada <input name="block"></label><label>Parsel <input name="parcel"></label><label>Kat <input name="floor"></label><label>Bağımsız bölüm / daire <input name="unit"></label><label>DASK poliçe numarası <input name="dask" placeholder="Poliçe numarası"></label><label>Mal sahibi <select name="owner"><option value="">Seçiniz</option></select></label><label class="full">Demirbaşlar ve teslim durumu <textarea name="fixtures"></textarea></label></div><div class="actions"><button>Taşınmazı kaydet</button><button type="button" class="secondary" id="resetProperty">Yeni taşınmaz</button></div></form><p id="propertySaveStatus" role="status" aria-live="polite"></p><h3>Kayıtlı taşınmazlar</h3><div id="propertyList"></div></section><section id="requestsPanel" class="hidden"><h2>Müşteri Talepleri</h2><p class="hint">Aranan taşınmazları kayıtlı kişilerle ilişkilendirin. Aynı kişinin birden fazla talebi olabilir.</p><form id="requestForm"><div class="grid"><label>Talep sahibi <select name="personId" required><option value="">Kayıtlı kişi seçiniz</option></select></label><label>Talep türü <select name="purpose"><option>Satın almak istiyor</option><option>Kiralamak istiyor</option></select></label><label>Taşınmaz türü <select name="type"><option>Konut</option><option>İş yeri</option><option>Arsa</option><option>Tarla</option><option>Diğer</option></select></label><label>İl / İlçe <input name="location" placeholder="Konya / Selçuklu"></label><label>Mahalle / Tercih edilen bölge <input name="area" placeholder="Örn. Yazır"></label><label>Oda sayısı <input name="rooms" placeholder="Örn. 3+1"></label><label>En düşük bütçe (TL) <input name="minBudget" type="text" inputmode="decimal" data-money-input="1"></label><label>En yüksek bütçe (TL) <input name="maxBudget" type="text" inputmode="decimal" data-money-input="1"></label><label>Kat tercihi <input name="floor" placeholder="Örn. Ara kat"></label><label>Metrekare / Diğer özellikler <input name="size" placeholder="Örn. En az 120 m²"></label><label>Durum <select name="status"><option>Aktif</option><option>Görüşülüyor</option><option>Karşılandı</option><option>İptal</option></select></label><label>Talep tarihi <input name="date" type="date"></label><label class="full">İstenen özellikler ve notlar <textarea name="notes" placeholder="Örn. Site içinde, otoparklı, güney cephe, krediye uygun"></textarea></label></div><div class="actions"><button type="submit">Talebi kaydet</button><button type="button" class="secondary" id="requestReset">Yeni talep</button></div></form><h3>Kayıtlı talepler</h3><div id="requestList"></div></section><section id="documentsPanel" class="hidden"><h2>Belgeler ve Tutanaklar</h2><p class="hint">Dört belge için 2026 revize PDF metinleriyle çalışılabilir taslak alanları. Hukuki inceleme gereklidir. </p><div class="contract-chooser" id="documentChooser"><button type="button" data-document="portfolio">1. Portföy Yetkilendirme Sözleşmesi</button><button type="button" data-document="showing">2. Taşınmaz Gösterme Belgesi</button><button type="button" data-document="delivery">3. Demirbaş ve Anahtar Teslim Tutanağı</button><button type="button" data-document="return">4. Taşınmaz Geri Teslim Tutanağı</button></div><div id="documentEditor" class="hidden"><button type="button" class="secondary noprint" id="documentBack">← Belge seçimine dön</button><h3 id="documentTitle"></h3><form id="documentForm"><div class="grid"><label>İlgili kişi <select name="person"><option value="">Kişi seçiniz</option></select></label><label>İlgili taşınmaz <select name="property"><option value="">Taşınmaz seçiniz</option></select></label><label>Belge tarihi <input name="date" type="date"></label><label>Belge durumu <select name="status"><option value="Taslak">Taslak</option><option value="Hazırlanıyor">Hazırlanıyor</option><option value="Tamamlandı">Tamamlandı</option></select></label><div class="full"><h3>Belgeye özel bilgiler</h3><div id="documentDetails" class="grid"></div><p id="documentFieldStatus" class="hint" role="status"></p></div><label class="full">Belge içeriği (düzenlenebilir) <textarea name="body" rows="8" placeholder="Bu belge için içerik henüz belirlenmedi."></textarea></label><label class="full">Ek notlar <textarea name="notes" rows="3" placeholder="İsteğe bağlı"></textarea></label></div><div class="actions"><button type="submit">Belgeyi kaydet</button><button type="button" class="secondary" id="documentReset">Yeni taslak</button></div></form><div class="actions noprint"><button type="button" class="secondary" id="documentLoadText">2026 PDF taslak metnini getir</button><button type="button" id="documentPrintPdf">Belgeyi PDF olarak yazdır</button></div><p class="hint noprint">Taslak metni değiştirebilirsiniz. PDF için Android tarayıcınızda “PDF olarak kaydet” seçeneğini kullanın. Gerçek müşteri verilerini bu çevrimdışı HTML önizlemesine girmeyin.</p><div id="documentPreview" class="document hidden"></div></div><h3>Kaydedilmiş belge taslakları</h3><div id="documentList"></div></section><section id="contractsPanel" class="hidden"><h2>Sözleşmeler</h2><div id="contractChooser" class="contract-chooser noprint"><button type="button" data-contract="Konut">1. Konut Kira Sözleşmesi</button><button type="button" data-contract="İşyeri">2. İşyeri Kira Sözleşmesi</button><button type="button" data-contract="Satış">3. Alım Satım Aracılık Sözleşmesi</button><button type="button" data-contract="Senet">4. Senet</button></div><div id="salePanel" class="hidden"><h3>Alım Satım Aracılık Sözleşmesi</h3><p class="hint">Kayıtlı kişi ve taşınmazları seçerek sözleşmeyi hazırlayın. PDF için “Yazdır / PDF kaydet” seçeneğini kullanın. Bu sürüm taslaktır.</p><form id="saleForm"><div class="grid"><label>Satıcı <select name="seller" required></select></label><label>Alıcı <select name="buyer" required></select></label><label>Taşınmaz <select name="property" required></select></label><label>Satış bedeli (TL) <input name="price" type="text" inputmode="decimal" data-money-input="1" required></label><label class="full">Ödeme şekli <input name="payment" value="Tapu devri sırasında güvenli ödeme sistemi üzerinden"></label><label>Finansman türü <select name="financeType"><option value="Peşin / öz kaynak">Peşin / öz kaynak</option><option value="Banka konut kredisi">Banka konut kredisi</option><option value="Tasarruf finansman şirketi">Tasarruf finansman şirketi (Eminevim, FuzulEv vb.)</option><option value="Diğer finansman">Diğer finansman</option></select></label><label id="financeOrgField">Finansman kuruluşu (isteğe bağlı) <input name="financeOrg" placeholder="Banka veya şirket adı"></label><label>İşletmeye verilen kapora tutarı (TL) <input name="deposit" type="text" inputmode="decimal" data-money-input="1" value="0"></label><label class="full">Tapu harcı ve masrafların paylaşımı <select name="fees"><option value="Alıcı">Alıcı</option><option value="Alıcı ve satıcı">Alıcı ve satıcı</option></select></label><label class="full">Emlak işletmesi seçimi <select name="agencyChoice"><option value="rsm">RSM Emlak</option><option value="other">Başka emlak işletmesi (elle gir)</option></select></label><label>İşletme unvanı <input name="agency" value="RSM Emlak"></label><label>Yetki belgesi numarası <input name="license" value="4201191"></label><label>Danışman <input name="agent" value="Ayşe Reyhan Beyoğlu"></label><label class="full">İşletme adresi <input name="agencyAddress" value="Selahaddin Eyyübi Mh. Ahmet Yesevi Cd. 18/D, Selçuklu / KONYA"></label><label class="full">Ek şartlar <textarea name="extra"></textarea></label></div><div class="actions"><button type="submit">Alım satım sözleşmesini hazırla</button><button type="button" class="secondary" id="saleSaveDraft">Sözleşmeyi kaydet</button><button type="button" class="secondary" id="salePrint">Yazdır / PDF kaydet</button></div></form><div id="saleOutput" class="document hidden"></div><button type="button" class="secondary" id="saleBack">Sözleşme seçimine dön</button></div><div id="standaloneNotePanel" class="hidden">
+#personActionDialog{width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;border-radius:14px;padding:20px;color:inherit}
+#personActionDialog::backdrop{background:#17283b99}
+#personActionDialog h3{margin-top:0}
+#personActionDelete{background:#a5262f;color:#fff}
+</style></head><body><header><h1>RSM EMLAK</h1><p>Kişiler • Taşınmazlar • Talepler • Sözleşmeler • Belgeler ve Tutanaklar</p></header><main><div class="notice noprint"><b>RSM Emlak · Kalıcı kayıt sistemi</b> — Kayıtlar hesabınıza bağlı olarak saklanır. <a href="/signout-with-chatgpt?return_to=/" target="_top">Çıkış</a></div><div class="noprint" style="margin-bottom:16px"><p id="storageStatus" role="status" aria-live="polite">Kayıtlarınız yükleniyor…</p><div class="actions"><button type="button" id="backupExport" class="secondary">Kayıt yedeğini indir</button><button type="button" id="backupImport" class="secondary">Yedekten kayıt ekle</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div><p class="hint">Kişiler ve taşınmazlar bütün bölümlerde ortak kullanılır. İsterseniz kayıtlarınızın ayrıca yedeğini indirebilirsiniz.</p><div class="json-upload-panel" style="background:#fff;border:1px solid #cbd6e1;border-radius:10px;padding:14px;margin-top:12px;max-width:650px"><label for="jsonUploadFile"><strong>JSON dosyası yükle</strong></label><input id="jsonUploadFile" type="file" accept=".json,application/json" aria-describedby="jsonUploadHelp" style="margin-top:8px"><p id="jsonUploadHelp" class="hint">Tabletinizden bir RSM Emlak kayıt JSON dosyası seçin. Dosya kontrol edilip onayınız alınmadan kayıt eklenmez. Mevcut kayıtlar silinmez. Uygulama kodu veya farklı biçimdeki JSON dosyaları yüklenmez.</p></div></div><nav class="noprint"><button data-tab="people" class="active">Kişiler</button><button data-tab="properties">Taşınmazlar</button><button data-tab="requests">Talepler</button><button data-tab="contracts">Sözleşmeler</button><button data-tab="documents">Belgeler ve Tutanaklar</button></nav><section id="peoplePanel"><h2>Kişiler</h2><form id="peopleForm"><div class="grid"><label>Adı soyadı <input name="name" required placeholder="Örnek: Ahmet Yılmaz"></label><label>T.C. kimlik numarası <input name="tc" inputmode="numeric" maxlength="11" placeholder="11 haneli"></label><label>Telefon <input name="phone" type="tel" placeholder="05xx ..."></label><label class="full">Adres <textarea name="address"></textarea></label><div class="full"><b>Kişinin rolleri</b><div id="roleChoices"><label class="inline"><input type="checkbox" name="roles" value="Ev sahibi"> Ev sahibi</label><label class="inline"><input type="checkbox" name="roles" value="Kiracı"> Kiracı</label><label class="inline"><input type="checkbox" name="roles" value="Kefil"> Kefil</label><label class="inline"><input type="checkbox" name="roles" value="Eş"> Eş</label></div></div><label id="spouseRelation" class="hidden">Kimin eşi? <select name="spouse"><option value="">Kişi seçiniz</option></select></label></div><div class="actions"><button type="submit">Kişiyi kaydet</button><button type="button" class="secondary" id="resetPeople">Yeni kişi</button></div></form><p id="personSaveStatus" role="status" aria-live="polite"></p><h3>Kayıtlı kişiler</h3><div id="peopleList"></div><details id="archivedPeople" class="hidden"><summary>Arşivlenen kişiler</summary><div id="archivedPeopleList"></div></details><dialog id="personActionDialog" aria-labelledby="personActionTitle" aria-describedby="personActionText"><h3 id="personActionTitle">Kişi işlemi</h3><p id="personActionText"></p><div class="actions"><button type="button" class="secondary" id="personActionCancel" autofocus>Vazgeç</button><button type="button" class="secondary" id="personActionArchive">Arşive al</button><button type="button" id="personActionDelete">Sil</button></div></dialog></section><section id="propertiesPanel" class="hidden"><h2>Taşınmazlar</h2><form id="propertyForm"><div class="grid"><label>Taşınmaz adı <input name="title" required placeholder="Örnek: Sakarya Mah. Daire 2"></label><label>Taşınmaz türü <select name="type"><option>Konut</option><option>İş yeri</option></select></label><label>İl <input name="city" placeholder="Konya"></label><label>İlçe <input name="district" placeholder="Selçuklu"></label><label class="full">Tam adres <textarea name="address" required></textarea></label><label>Ada <input name="block"></label><label>Parsel <input name="parcel"></label><label>Kat <input name="floor"></label><label>Bağımsız bölüm / daire <input name="unit"></label><label>DASK poliçe numarası <input name="dask" placeholder="Poliçe numarası"></label><label>Mal sahibi <select name="owner"><option value="">Seçiniz</option></select></label><label class="full">Demirbaşlar ve teslim durumu <textarea name="fixtures"></textarea></label></div><div class="actions"><button>Taşınmazı kaydet</button><button type="button" class="secondary" id="resetProperty">Yeni taşınmaz</button></div></form><p id="propertySaveStatus" role="status" aria-live="polite"></p><h3>Kayıtlı taşınmazlar</h3><div id="propertyList"></div></section><section id="requestsPanel" class="hidden"><h2>Müşteri Talepleri</h2><p class="hint">Aranan taşınmazları kayıtlı kişilerle ilişkilendirin. Aynı kişinin birden fazla talebi olabilir.</p><form id="requestForm"><div class="grid"><label>Talep sahibi <select name="personId" required><option value="">Kayıtlı kişi seçiniz</option></select></label><label>Talep türü <select name="purpose"><option>Satın almak istiyor</option><option>Kiralamak istiyor</option></select></label><label>Taşınmaz türü <select name="type"><option>Konut</option><option>İş yeri</option><option>Arsa</option><option>Tarla</option><option>Diğer</option></select></label><label>İl / İlçe <input name="location" placeholder="Konya / Selçuklu"></label><label>Mahalle / Tercih edilen bölge <input name="area" placeholder="Örn. Yazır"></label><label>Oda sayısı <input name="rooms" placeholder="Örn. 3+1"></label><label>En düşük bütçe (TL) <input name="minBudget" type="text" inputmode="decimal" data-money-input="1"></label><label>En yüksek bütçe (TL) <input name="maxBudget" type="text" inputmode="decimal" data-money-input="1"></label><label>Kat tercihi <input name="floor" placeholder="Örn. Ara kat"></label><label>Metrekare / Diğer özellikler <input name="size" placeholder="Örn. En az 120 m²"></label><label>Durum <select name="status"><option>Aktif</option><option>Görüşülüyor</option><option>Karşılandı</option><option>İptal</option></select></label><label>Talep tarihi <input name="date" type="date"></label><label class="full">İstenen özellikler ve notlar <textarea name="notes" placeholder="Örn. Site içinde, otoparklı, güney cephe, krediye uygun"></textarea></label></div><div class="actions"><button type="submit">Talebi kaydet</button><button type="button" class="secondary" id="requestReset">Yeni talep</button></div></form><h3>Kayıtlı talepler</h3><div id="requestList"></div></section><section id="documentsPanel" class="hidden"><h2>Belgeler ve Tutanaklar</h2><p class="hint">Dört belge için 2026 revize PDF metinleriyle çalışılabilir taslak alanları. Hukuki inceleme gereklidir. </p><div class="contract-chooser" id="documentChooser"><button type="button" data-document="portfolio">1. Portföy Yetkilendirme Sözleşmesi</button><button type="button" data-document="showing">2. Taşınmaz Gösterme Belgesi</button><button type="button" data-document="delivery">3. Demirbaş ve Anahtar Teslim Tutanağı</button><button type="button" data-document="return">4. Taşınmaz Geri Teslim Tutanağı</button></div><div id="documentEditor" class="hidden"><button type="button" class="secondary noprint" id="documentBack">← Belge seçimine dön</button><h3 id="documentTitle"></h3><form id="documentForm"><div class="grid"><label>İlgili kişi <select name="person"><option value="">Kişi seçiniz</option></select></label><label>İlgili taşınmaz <select name="property"><option value="">Taşınmaz seçiniz</option></select></label><label>Belge tarihi <input name="date" type="date"></label><label>Belge durumu <select name="status"><option value="Taslak">Taslak</option><option value="Hazırlanıyor">Hazırlanıyor</option><option value="Tamamlandı">Tamamlandı</option></select></label><div class="full"><h3>Belgeye özel bilgiler</h3><div id="documentDetails" class="grid"></div><p id="documentFieldStatus" class="hint" role="status"></p></div><label class="full">Belge içeriği (düzenlenebilir) <textarea name="body" rows="8" placeholder="Bu belge için içerik henüz belirlenmedi."></textarea></label><label class="full">Ek notlar <textarea name="notes" rows="3" placeholder="İsteğe bağlı"></textarea></label></div><div class="actions"><button type="submit">Belgeyi kaydet</button><button type="button" class="secondary" id="documentReset">Yeni taslak</button></div></form><div class="actions noprint"><button type="button" class="secondary" id="documentLoadText">2026 PDF taslak metnini getir</button><button type="button" id="documentPrintPdf">Belgeyi PDF olarak yazdır</button></div><p class="hint noprint">Taslak metni değiştirebilirsiniz. PDF için Android tarayıcınızda “PDF olarak kaydet” seçeneğini kullanın. Gerçek müşteri verilerini bu çevrimdışı HTML önizlemesine girmeyin.</p><div id="documentPreview" class="document hidden"></div></div><h3>Kaydedilmiş belge taslakları</h3><div id="documentList"></div></section><section id="contractsPanel" class="hidden"><h2>Sözleşmeler</h2><div id="contractChooser" class="contract-chooser noprint"><button type="button" data-contract="Konut">1. Konut Kira Sözleşmesi</button><button type="button" data-contract="İşyeri">2. İşyeri Kira Sözleşmesi</button><button type="button" data-contract="Satış">3. Alım Satım Aracılık Sözleşmesi</button><button type="button" data-contract="Senet">4. Senet</button></div><div id="salePanel" class="hidden"><h3>Alım Satım Aracılık Sözleşmesi</h3><p class="hint">Kayıtlı kişi ve taşınmazları seçerek sözleşmeyi hazırlayın. PDF için “Yazdır / PDF kaydet” seçeneğini kullanın. Bu sürüm taslaktır.</p><form id="saleForm"><div class="grid"><label>Satıcı <select name="seller" required></select></label><label>Alıcı <select name="buyer" required></select></label><label>Taşınmaz <select name="property" required></select></label><label>Satış bedeli (TL) <input name="price" type="text" inputmode="decimal" data-money-input="1" required></label><label class="full">Ödeme şekli <input name="payment" value="Tapu devri sırasında güvenli ödeme sistemi üzerinden"></label><label>Finansman türü <select name="financeType"><option value="Peşin / öz kaynak">Peşin / öz kaynak</option><option value="Banka konut kredisi">Banka konut kredisi</option><option value="Tasarruf finansman şirketi">Tasarruf finansman şirketi (Eminevim, FuzulEv vb.)</option><option value="Diğer finansman">Diğer finansman</option></select></label><label id="financeOrgField">Finansman kuruluşu (isteğe bağlı) <input name="financeOrg" placeholder="Banka veya şirket adı"></label><label>İşletmeye verilen kapora tutarı (TL) <input name="deposit" type="text" inputmode="decimal" data-money-input="1" value="0"></label><label class="full">Tapu harcı ve masrafların paylaşımı <select name="fees"><option value="Alıcı">Alıcı</option><option value="Alıcı ve satıcı">Alıcı ve satıcı</option></select></label><label class="full">Emlak işletmesi seçimi <select name="agencyChoice"><option value="rsm">RSM Emlak</option><option value="other">Başka emlak işletmesi (elle gir)</option></select></label><label>İşletme unvanı <input name="agency" value="RSM Emlak"></label><label>Yetki belgesi numarası <input name="license" value="4201191"></label><label>Danışman <input name="agent" value="Ayşe Reyhan Beyoğlu"></label><label class="full">İşletme adresi <input name="agencyAddress" value="Selahaddin Eyyübi Mh. Ahmet Yesevi Cd. 18/D, Selçuklu / KONYA"></label><label class="full">Ek şartlar <textarea name="extra"></textarea></label></div><div class="actions"><button type="submit">Alım satım sözleşmesini hazırla</button><button type="button" class="secondary" id="saleSaveDraft">Sözleşmeyi kaydet</button><button type="button" class="secondary" id="salePrint">Yazdır / PDF kaydet</button></div></form><div id="saleOutput" class="document hidden"></div><button type="button" class="secondary" id="saleBack">Sözleşme seçimine dön</button></div><div id="standaloneNotePanel" class="hidden">
 <div class="actions noprint"><button type="button" class="secondary" id="standaloneNoteBack">← Sözleşme türlerine dön</button></div>
 <h3>Senet Hazırlama</h3>
 <p class="hint">Onayladığınız aynı bono tasarımı kullanılır. Kayıtlı kişi seçince alanlar dolar; bilgileri ayrıca elle yazabilir veya değiştirebilirsiniz. Bu bölüm kira sözleşmesinden bağımsızdır.</p>
@@ -245,22 +249,36 @@ let editPerson=null,editProperty=null,editingContractId=null,guarantors=[''];con
  try{const payload=JSON.stringify(db);const response=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,data:db})});
  const result=await response.json();if(!response.ok)throw new Error(result.error||'Kayıt tamamlanamadı.');revision=result.revision;committed=payload;storageStatus('Kaydedildi · '+new Date().toLocaleTimeString('tr-TR'));return true;
  }catch(err){db=JSON.parse(committed);storageStatus('Kaydedilemedi: '+err.message);throw err;}finally{saving=false;controls.forEach(x=>x.disabled=false);}
-};const person=id=>db.people.find(x=>x.id===id),property=id=>db.properties.find(x=>x.id===id),money=n=>parseTL(n).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';function words(n){n=Math.floor(parseTL(n));if(n===0)return'Sıfır';const ones=['','Bir','İki','Üç','Dört','Beş','Altı','Yedi','Sekiz','Dokuz'],tens=['','On','Yirmi','Otuz','Kırk','Elli','Altmış','Yetmiş','Seksen','Doksan'],groups=['','Bin','Milyon','Milyar'];let out=[];for(let i=0;n>0&&i<groups.length;i++,n=Math.floor(n/1000)){let x=n%1000;if(!x)continue;let a=Math.floor(x/100),b=Math.floor(x%100/10),c=x%10;let v=(a?(a===1?'Yüz':ones[a]+' Yüz')+' ':'')+(tens[b]?tens[b]+' ':'')+ones[c];out.unshift((i===1&&x===1?'':v.trim()+' ')+groups[i]);}return out.join(' ').trim()}function datePlus(s,n){if(!s)return'';const d=new Date(s+'T12:00:00Z');if(isNaN(d))return'';d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}function yearEnd(s){if(!s)return'';const d=new Date(s+'T12:00:00Z');d.setUTCFullYear(d.getUTCFullYear()+1);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}function displayDate(s){if(!s)return'—';const p=s.split('-');return p.length===3?p.reverse().join('.'):s}function options(items,selected,placeholder='Seçiniz'){return '<option value="">'+placeholder+'</option>'+items.map(x=>'<option value="'+escape(x.id)+'" '+(x.id===selected?'selected':'')+'>'+escape(x.name||x.title)+'</option>').join('')};
-function personOptions(selected,placeholder,{saved,role,exclude,allowSelectedRole=false}={}){
+};const person=id=>db.people.find(x=>x.id===id),property=id=>db.properties.find(x=>x.id===id),money=n=>parseTL(n).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';function words(n){n=Math.floor(parseTL(n));if(n===0)return'Sıfır';const ones=['','Bir','İki','Üç','Dört','Beş','Altı','Yedi','Sekiz','Dokuz'],tens=['','On','Yirmi','Otuz','Kırk','Elli','Altmış','Yetmiş','Seksen','Doksan'],groups=['','Bin','Milyon','Milyar'];let out=[];for(let i=0;n>0&&i<groups.length;i++,n=Math.floor(n/1000)){let x=n%1000;if(!x)continue;let a=Math.floor(x/100),b=Math.floor(x%100/10),c=x%10;let v=(a?(a===1?'Yüz':ones[a]+' Yüz')+' ':'')+(tens[b]?tens[b]+' ':'')+ones[c];out.unshift((i===1&&x===1?'':v.trim()+' ')+groups[i]);}return out.join(' ').trim()}function datePlus(s,n){if(!s)return'';const d=new Date(s+'T12:00:00Z');if(isNaN(d))return'';d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}function yearEnd(s){if(!s)return'';const d=new Date(s+'T12:00:00Z');d.setUTCFullYear(d.getUTCFullYear()+1);d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}function displayDate(s){if(!s)return'—';const p=s.split('-');return p.length===3?p.reverse().join('.'):s}function options(items,selected,placeholder='Seçiniz'){return '<option value="">'+escape(placeholder)+'</option>'+items.map(x=>'<option value="'+escape(x.id)+'" '+(x.id===selected?'selected':'')+'>'+escape(x.name||x.title)+'</option>').join('')};
+function personOptions(selected,placeholder,{saved,role,exclude,allowSelectedRole=false,historical}={}){
  const people=db.people.filter(p=>{
   if(p.id===exclude)return false;
   if(p.archivedAt)return p.id===saved;
   return !role||(p.roles||[]).includes(role)||(allowSelectedRole&&p.id===selected);
  });
- return options(people.map(p=>p.archivedAt?{...p,name:p.name+' (arşivde)'}:p),selected,placeholder);
+ const choices=people.map(p=>p.archivedAt?{...p,name:p.name+' (arşivde)'}:p);
+ if(historical&&!people.some(p=>p.id===historical.id))choices.push({...historical,name:historical.name+' (silinen kişi)'});
+ return options(choices,selected,placeholder);
 }
 function savedContract(kind){
  return editingContractId&&db.contracts.find(x=>x.id===editingContractId&&x.kind===kind);
 }
-function refreshLeasePeople(fields={}){
+function contractSnapshots(contract){
+ return Array.isArray(contract?.removedPeople)?contract.removedPeople:[];
+}
+function removedContractPerson(contract,id){
+ return contractSnapshots(contract).find(p=>p?.id===id);
+}
+function contractPerson(contract,id){
+ return person(id)||removedContractPerson(contract,id);
+}
+function contractPersonOptions(contract,id,selected,placeholder,role){
+ return personOptions(selected,placeholder,{saved:id,role,historical:removedContractPerson(contract,id)});
+}
+function refreshLeasePeople(lease=savedContract('lease')){
  const {landlord,tenant}=cf.elements;
- landlord.innerHTML=personOptions(landlord.value,'Kiraya veren seçiniz',{saved:fields.landlord,role:'Ev sahibi'});
- tenant.innerHTML=personOptions(tenant.value,'Kiracı seçiniz',{saved:fields.tenant,role:'Kiracı'});
+ landlord.innerHTML=contractPersonOptions(lease,lease?.fields?.landlord,landlord.value,'Kiraya veren seçiniz','Ev sahibi');
+ tenant.innerHTML=contractPersonOptions(lease,lease?.fields?.tenant,tenant.value,'Kiracı seçiniz','Kiracı');
 }
 function refresh(){
  const pf=$('peopleForm'),pr=$('propertyForm');
@@ -269,13 +287,13 @@ function refresh(){
  toggleSpouse();
  owner.innerHTML=personOptions(owner.value,'Mal sahibi seçiniz',{saved:property(editProperty)?.owner,role:'Ev sahibi'});
  selectedProperty.innerHTML=options(db.properties,selectedProperty.value,'Taşınmaz seçiniz');
- refreshLeasePeople(savedContract('lease')?.fields);
+ refreshLeasePeople();
  refreshGuarantor();
  const active=[],archived=[];
  for(const p of db.people){
   const record='<div class="record"><div><b>'+escape(p.name)+'</b><small>'+escape((p.roles||[]).join(', '))+' • '+escape(p.phone)+' • '+escape(p.address)+'</small></div>';
   const id=escape(p.id);
-  if(p.archivedAt)archived.push(record+'<button type="button" class="secondary" data-restore-person="'+id+'">Geri al</button></div>');
+  if(p.archivedAt)archived.push(record+'<button type="button" class="secondary" data-restore-person="'+id+'">Geri al</button><button type="button" class="secondary" data-delete-person="'+id+'">Sil</button></div>');
   else active.push(record+'<button type="button" class="secondary" data-edit-person="'+id+'">Düzenle</button><button type="button" class="secondary" data-delete-person="'+id+'">Sil</button></div>');
  }
  $('peopleList').innerHTML=active.join('')||'<p class="hint">Aktif kişi kaydı bulunmuyor.</p>';
@@ -286,17 +304,17 @@ function refresh(){
 }
 function refreshGuarantor(){
  const lease=savedContract('lease'),avalField=cf.elements.aval;
- if(avalField)avalField.innerHTML=personOptions(avalField.value,'Aval veren seçilmedi',{saved:lease?.fields?.aval,role:'Kefil'});
+ if(avalField)avalField.innerHTML=contractPersonOptions(lease,lease?.fields?.aval,avalField.value,'Aval veren seçilmedi','Kefil');
 
 const rows=$('guarantorRows'),isHousing=cf.elements.type.value==='Konut';
 rows.innerHTML=guarantors.map((id,i)=>{
- const g=person(id),saved=lease?.guarantors?.includes(id)?id:undefined;
- if(g?.archivedAt&&!saved)guarantors[i]='';
- const choices=personOptions(guarantors[i],'Kefil seçiniz',{saved,role:'Kefil',allowSelectedRole:isHousing});
+ const g=contractPerson(lease,id),saved=Array.isArray(lease?.guarantors)&&lease.guarantors.includes(id)?id:undefined;
+ if(!saved&&(!g||g.archivedAt))guarantors[i]='';
+ const choices=personOptions(guarantors[i],'Kefil seçiniz',{saved,role:'Kefil',allowSelectedRole:isHousing,historical:removedContractPerson(lease,saved)});
  const selector='<div class="record"><label style="flex:1">'+(i+1)+'. Kefil <select class="guarantorChoice" data-index="'+i+'">'+choices+'</select></label><button type="button" class="secondary" data-remove-guarantor="'+i+'">Kaldır</button></div>';
  if(!isHousing||!g||!guarantors[i])return selector;
  const details='<p class="hint">T.C.: '+escape(g.tc||'—')+' · Tel.: '+escape(g.phone||'—')+'<br>Tebligat adresi: '+escape(g.address||'—')+'</p>';
- return selector+details+'<button type="button" class="secondary" data-edit-guarantor="'+i+'">Kişiler’de düzenle</button>';
+ return selector+details+(person(id)?'<button type="button" class="secondary" data-edit-guarantor="'+i+'">Kişiler’de düzenle</button>':'');
 }).join('');
 rows.querySelectorAll('.guarantorChoice').forEach(sel=>sel.onchange=()=>{const i=Number(sel.dataset.index),v=sel.value;if(v&&guarantors.some((x,j)=>i!==j&&x===v)){alert('Bu kefil zaten seçildi.');refreshGuarantor();return}guarantors[i]=v;refreshGuarantor()});
 rows.querySelectorAll('[data-edit-guarantor]').forEach(button=>button.onclick=()=>{
@@ -318,7 +336,14 @@ async function submitRecord(e,kind){
  if(!f.reportValidity())return;
  const collection=kind==='person'?'people':'properties',editing=kind==='person'?editPerson:editProperty;
  const d=formData(f);
- if(kind==='person'){d.name=d.name.trim();if(!d.name)return;d.roles=[...f.querySelectorAll('[name="roles"]:checked')].map(x=>x.value);if(!d.roles.includes('Eş'))d.spouse='';if(d.roles.includes('Eş')&&!d.spouse){status.textContent='Kimin eşi olduğunu seçiniz.';return;}}
+ if(kind==='person'){
+  d.name=d.name.trim();if(!d.name)return;
+  d.roles=[...f.querySelectorAll('[name="roles"]:checked')].map(x=>x.value);
+  const original=person(editing);
+  const alreadyUnlinkedSpouse=original?.roles?.includes('Eş')&&!original.spouse;
+  if(!d.roles.includes('Eş'))d.spouse='';
+  else if(!d.spouse&&!alreadyUnlinkedSpouse){status.textContent='Kimin eşi olduğunu seçiniz.';return;}
+ }
  d.id=editing||newRecordId();const i=db[collection].findIndex(x=>x.id===d.id);
  if(editing&&i<0){status.textContent='Düzenlenen kayıt bulunamadı. Sayfayı yenileyin.';return;}
  if(i>=0)db[collection][i]={...db[collection][i],...d};else db[collection].push(d);
@@ -331,29 +356,94 @@ $('propertyForm').onsubmit=e=>submitRecord(e,'property');
 $('resetPeople').onclick=()=>{clearRecordForm('person');$('personSaveStatus').textContent='Yeni kişi ekleyebilirsiniz.';};
 $('resetProperty').onclick=()=>{clearRecordForm('property');$('propertySaveStatus').textContent='Yeni taşınmaz ekleyebilirsiniz.';};
 function containsRecord(value,id){return value===id||(Array.isArray(value)?value.some(x=>containsRecord(x,id)):value&&typeof value==='object'?Object.values(value).some(x=>containsRecord(x,id)):false);}
+function isContractSpouse(contract,p){
+ return contract.contractType==='Konut'&&p.roles?.includes('Eş')&&p.spouse&&p.spouse===contract.fields?.tenant;
+}
+function contractUsesPerson(contract,p){
+ const fields=contract.fields||{};
+ return [fields.landlord,fields.tenant,fields.aval,fields.seller,fields.buyer].includes(p.id)||
+  (Array.isArray(contract.guarantors)&&contract.guarantors.includes(p.id))||isContractSpouse(contract,p);
+}
 function recordLinks(kind,id){const links=[];if(kind==='person'){
- if(db.people.some(x=>x.id!==id&&x.spouse===id))links.push('eş kaydı');
- if(db.properties.some(x=>x.owner===id))links.push('mal sahibi olduğu taşınmaz');
- if(db.requests.some(x=>x.personId===id))links.push('müşteri talebi');
+ if(db.people.some(x=>x.id!==id&&x.spouse===id))links.push('eş kayıtları');
+ if(db.properties.some(x=>x.owner===id))links.push('taşınmazlar');
+ if(db.requests.some(x=>x.personId===id))links.push('müşteri talepleri');
  }
- if(db.documents.some(x=>(kind==='person'?x.person:x.property)===id))links.push('belge / tutanak');
+ if(db.documents.some(x=>(kind==='person'?x.person:x.property)===id))links.push('belgeler ve tutanaklar');
  const spouse=kind==='person'&&person(id);
- if(db.contracts.some(x=>containsRecord(x,id)||(x.contractType==='Konut'&&spouse?.roles?.includes('Eş')&&x.fields?.tenant===spouse.spouse)))links.push('sözleşme');
+ if(db.contracts.some(x=>containsRecord(x,id)||(spouse&&isContractSpouse(x,spouse))))links.push('sözleşmeler');
  return links;
 }
-async function recordAction(e,kind){if(saving)return;const edit=e.target.closest('[data-edit-'+kind+']'),del=e.target.closest('[data-delete-'+kind+']');if(!edit&&!del)return;
- const id=(edit||del).getAttribute('data-'+(edit?'edit':'delete')+'-'+kind),p=kind==='person'?person(id):property(id);if(!p)return;
- const status=$(kind==='person'?'personSaveStatus':'propertySaveStatus');
- if(del){const links=recordLinks(kind,id);
- if(links.length&&kind==='person'){
-  if(confirm('“'+p.name+'” kaydı '+links.join(', ')+' ile bağlantılı. Kişi aktif listeden kaldırılsın ve bağlantıları korunarak arşivlensin mi?'))await setPersonArchived(p,true);
-  return;
+async function recordAction(e,kind){
+ if(saving)return;
+ const edit=e.target.closest('[data-edit-'+kind+']'),del=e.target.closest('[data-delete-'+kind+']');
+ if(!edit&&!del)return;
+ const id=(edit||del).getAttribute('data-'+(edit?'edit':'delete')+'-'+kind);
+ const p=kind==='person'?person(id):property(id);
+ if(!p)return;
+ if(edit){openRecordEditor(kind,p);return;}
+ if(kind==='person'){openPersonAction(p);return;}
+ const status=$('propertySaveStatus'),links=recordLinks(kind,id);
+ if(links.length){
+  status.textContent='Silinemedi: Bu taşınmaz '+links.join(', ')+' ile bağlantılı. Önce ilgili bağlantıyı kaldırın veya değiştirin.';
+  alert(status.textContent);return;
  }
- if(links.length){const message='Silinemedi: Bu kayıt '+links.join(', ')+' ile bağlantılı. Önce ilgili bağlantıyı kaldırın veya değiştirin.';status.textContent=message;alert(message);return;}
- if(!confirm('“'+(p.name||p.title)+'” kaydı silinsin mi?'))return;
- const collection=kind==='person'?'people':'properties';db[collection]=db[collection].filter(x=>x.id!==id);
- try{await save();if((kind==='person'?editPerson:editProperty)===id)clearRecordForm(kind);else refreshRecords();status.textContent=(p.name||p.title)+' silindi.';}catch(err){status.textContent='Silinemedi. Kayıt korundu. '+err.message;alert(status.textContent);}return;}
- openRecordEditor(kind,p);
+ if(!confirm('“'+p.title+'” kaydı silinsin mi?'))return;
+ db.properties=db.properties.filter(x=>x.id!==id);
+ try{await save();if(editProperty===id)clearRecordForm(kind);else refreshRecords();status.textContent=p.title+' silindi.';}
+ catch(err){status.textContent='Silinemedi. Kayıt korundu. '+err.message;alert(status.textContent);}
+}
+const personActionDialog=$('personActionDialog');
+function openPersonAction(p){
+ const links=recordLinks('person',p.id);
+ personActionDialog.dataset.personId=p.id;
+ $('personActionTitle').textContent=p.name;
+ $('personActionText').textContent='Silme işlemi geri alınamaz.'+
+  (links.length?' Bağlı kayıtlar korunur. Bu kişinin aktif bağlantıları kaldırılır.':'')+
+  (p.archivedAt?'':' Arşive alırsanız kişiyi daha sonra geri alabilirsiniz.');
+ $('personActionArchive').hidden=Boolean(p.archivedAt);
+ personActionDialog.showModal();
+}
+$('personActionCancel').onclick=()=>personActionDialog.close();
+$('personActionArchive').onclick=()=>{
+ const p=person(personActionDialog.dataset.personId);
+ if(saving||!p||p.archivedAt)return;
+ personActionDialog.close();
+ setPersonArchived(p,true);
+};
+$('personActionDelete').onclick=()=>{
+ const p=person(personActionDialog.dataset.personId);
+ if(saving||!p)return;
+ personActionDialog.close();
+ deletePerson(p);
+};
+function snapshotPerson({id,name,tc,phone,address}){
+ return {id,name,tc,phone,address};
+}
+async function deletePerson(p){
+ const status=$('personSaveStatus'),id=p.id;
+ for(const contract of db.contracts){
+  if(!contractUsesPerson(contract,p))continue;
+  const entries=[p];
+  if(contract.contractType==='Konut'&&contract.fields?.tenant===id){
+   const spouse=db.people.find(candidate=>candidate!==p&&isContractSpouse(contract,candidate));
+   if(spouse)entries.push(spouse);
+  }
+  const historical=entries.filter(entry=>!removedContractPerson(contract,entry.id)).map(entry=>
+   isContractSpouse(contract,entry)?{...snapshotPerson(entry),spouse:entry.spouse,roles:['Eş']}:snapshotPerson(entry));
+  if(historical.length)contract.removedPeople=[...contractSnapshots(contract),...historical];
+ }
+ for(const row of db.people)if(row.spouse===id)row.spouse='';
+ for(const row of db.properties)if(row.owner===id)row.owner='';
+ for(const row of db.requests)if(row.personId===id){row.personId='';row.removedPersonName=p.name;}
+ for(const row of db.documents)if(row.person===id){row.person='';row.removedPerson=snapshotPerson(p);}
+ db.people=db.people.filter(row=>row.id!==id);
+ try{
+  await save();
+  if(editPerson===id)clearRecordForm('person');else refreshRecords();
+  renderContractArchive();
+  status.textContent=p.name+' Kişiler listesinden silindi.';
+ }catch(err){status.textContent='Silinemedi. Kayıt korundu. '+err.message;}
 }
 async function setPersonArchived(p,archived){
  const status=$('personSaveStatus');
@@ -378,6 +468,7 @@ $('peopleList').onclick=e=>recordAction(e,'person');$('propertyList').onclick=e=
 $('archivedPeopleList').onclick=e=>{
  const p=person(e.target.closest('[data-restore-person]')?.dataset.restorePerson);
  if(!saving&&p?.archivedAt)setPersonArchived(p,false);
+ else recordAction(e,'person');
 };
 function toggleSpouse(){const f=$('peopleForm'),isSpouse=[...f.querySelectorAll('[name="roles"]:checked')].some(x=>x.value==='Eş');$('spouseRelation').classList.toggle('hidden',!isSpouse);if(!isSpouse)f.elements.spouse.value=''}$('roleChoices').addEventListener('change',toggleSpouse);$('addGuarantor').onclick=()=>{guarantors.push('');refreshGuarantor()};$('guarantorRows').onclick=e=>{const b=e.target.closest('[data-remove-guarantor]');if(!b)return;guarantors.splice(Number(b.dataset.removeGuarantor),1);refreshGuarantor()};const cf=$('contractForm');cf.elements.start.onchange=()=>{updateCalculation()};cf.elements.rent.oninput=updateCalculation;cf.elements.deposit.oninput=updateCalculation;cf.elements.businessPaymentMode.addEventListener('change',()=>{updateBusinessPaymentFields();updateCalculation();});
 cf.elements.businessUpfrontPaid.addEventListener('input',updateCalculation);
@@ -562,9 +653,9 @@ function generateBusinessLease(){
  output.classList.add('hidden');
  if(!cf.reportValidity())return;
  const d=formData(cf);
- const p=property(d.property),l=person(d.landlord);
+ const lease=savedContract('lease'),p=property(d.property),l=contractPerson(lease,d.landlord);
  const company=d.businessTenantType==='company';
- const t=company?{name:d.companyName.trim(),address:d.companyAddress.trim(),tc:d.companyTaxNo,phone:d.companyPhone,taxOffice:d.companyTaxOffice}:person(d.tenant);
+ const t=company?{name:d.companyName.trim(),address:d.companyAddress.trim(),tc:d.companyTaxNo,phone:d.companyPhone,taxOffice:d.companyTaxOffice}:contractPerson(lease,d.tenant);
  if(!p||!l||!t?.name||!d.contractDate||!d.start){
   alert('Taşınmaz, taraf bilgileri, imza tarihi ve kira başlangıcını tamamlayınız.');return;
  }
@@ -584,7 +675,7 @@ function generateBusinessLease(){
  const totalSecurity=Math.round((deposit+noteAmount)*100)/100;
  if(rent<=0||deposit<0||deposit>limit||totalSecurity>limit+0.01){alert('Aylık kira pozitif olmalı; nakit depozito ve teminat senedi toplamı üç aylık kira sınırını aşmamalıdır.');return;}
  const note=noteAmount>0?{amount:noteAmount,date:d.contractDate,city:p.city||'________________'}:null;
- const gs=guarantors.filter(Boolean).map(person).filter(Boolean);
+ const gs=guarantors.filter(Boolean).map(id=>contractPerson(lease,id)).filter(Boolean);
  d.guaranteeAmount=annualRent;
  const businessAmountInWords=value=>{
   const cents=Math.round(value*100);
@@ -593,7 +684,7 @@ function generateBusinessLease(){
  };
  try{
   renderBusinessLease({output,d,property:p,landlord:l,tenant:t,guarantors:gs,note,
-   buildBalanceSlip:buildApprovedBonoSlip,aval:person(d.aval),rent,deposit,packDate,textWords:businessAmountInWords,money,words,escape});
+   buildBalanceSlip:buildApprovedBonoSlip,aval:contractPerson(lease,d.aval),rent,deposit,packDate,textWords:businessAmountInWords,money,words,escape});
  }catch(error){
   output.replaceChildren();output.classList.add('hidden');alert(error.message);
  }
@@ -602,14 +693,15 @@ function packetGenerate(){
  if(cf.elements.type.value==='İşyeri')return generateBusinessLease();
  $('docOutput').replaceChildren();
  syncHousingStart();
- const d=formData(cf),p=property(d.property),l=person(d.landlord),t=person(d.tenant),gs=guarantors.filter(Boolean).map(person).filter(Boolean),rent=parseTL(d.rent)||0,deposit=parseTL(d.deposit)||0;
- const savedTenant=savedContract('lease')?.fields?.tenant;
- const sp=db.people.find(x=>(x.roles||[]).includes('Eş')&&x.spouse===t?.id&&(!x.archivedAt||x.spouse===savedTenant));
+ const lease=savedContract('lease'),lookup=id=>contractPerson(lease,id);
+ const d=formData(cf),p=property(d.property),l=lookup(d.landlord),t=lookup(d.tenant),gs=guarantors.filter(Boolean).map(lookup).filter(Boolean),rent=parseTL(d.rent)||0,deposit=parseTL(d.deposit)||0;
+ const sp=contractSnapshots(lease).find(p=>p?.spouse===t?.id&&p?.roles?.includes('Eş'))||
+  db.people.find(x=>(x.roles||[]).includes('Eş')&&x.spouse===t?.id&&(!x.archivedAt||x.spouse===lease?.fields?.tenant));
  if(!p||!l||!t||!d.contractDate||!d.start){alert('Taşınmaz, kiraya veren, kiracı, sözleşme tarihi ve kira başlangıcını seçiniz.');return}
  if(rent<=0||deposit<0||deposit>rent*BUSINESS_GUARANTEE_MONTHS){alert('Konut için toplam güvence üç aylık kira bedelini aşamaz. Depozito tutarını kontrol edin.');return}
  const guarantorMax=parseTL(d.guarantorMax);
  if(gs.length&&String(d.guarantorMax||'').trim()&&guarantorMax<=0){alert('Azami kefalet tutarı sıfırdan büyük olmalı veya alan boş bırakılmalıdır.');return;}
- renderHousingPacket({d,p,l,t,gs,sp,rent,deposit,guarantorMax,packDate,yearEnd,textWords,money,words,person});
+ renderHousingPacket({d,p,l,t,gs,sp,rent,deposit,guarantorMax,packDate,yearEnd,textWords,money,words,person:lookup});
 }
 const ibanInput=cf.elements.iban;
 ibanInput.addEventListener('input',()=>{
@@ -735,17 +827,17 @@ cf.elements.type.addEventListener('change',()=>{const isBusiness=cf.elements.typ
  updateCalculation();});
 
 cf.onsubmit=e=>{e.preventDefault();packetGenerate()};
-function saleRefresh(fields=savedContract('sale')?.fields){
+function saleRefresh(sale=savedContract('sale')){
  const {seller,buyer,property}=$('saleForm').elements;
- seller.innerHTML=personOptions(seller.value,'Kişi seçiniz',{saved:fields?.seller});
- buyer.innerHTML=personOptions(buyer.value,'Kişi seçiniz',{saved:fields?.buyer});
+ seller.innerHTML=contractPersonOptions(sale,sale?.fields?.seller,seller.value,'Kişi seçiniz');
+ buyer.innerHTML=contractPersonOptions(sale,sale?.fields?.buyer,buyer.value,'Kişi seçiniz');
  property.innerHTML=options(db.properties,property.value,'Taşınmaz seçiniz');
 }
 const agencyDefaults={agency:'RSM Emlak',license:'4201191',agent:'Ayşe Reyhan Beyoğlu',agencyAddress:'Selahaddin Eyyübi Mh. Ahmet Yesevi Cd. 18/D, Selçuklu / KONYA'};
 function updateFinanceOrg(){const f=$('saleForm');const cash=f.elements.financeType.value==='Peşin / öz kaynak';$('financeOrgField').classList.toggle('hidden',cash);if(cash)f.elements.financeOrg.value='';}
 $('saleForm').elements.financeType.addEventListener('change',updateFinanceOrg);updateFinanceOrg();
 $('saleForm').elements.agencyChoice.addEventListener('change',function(){const f=$('saleForm');for(const [key,value] of Object.entries(agencyDefaults)){f.elements[key].value=this.value==='rsm'?value:'';}});
-function saleGenerate(){const f=$('saleForm');if(!f.reportValidity())return false;const d=formData(f),seller=person(d.seller),buyer=person(d.buyer),p=property(d.property);if(!seller||!buyer||!p){alert('Satıcı, alıcı ve taşınmaz seçiniz.');return false}if(seller.id===buyer.id){alert('Alıcı ve satıcı farklı kişiler olmalıdır.');return false}const price=parseTL(d.price),sr=2,br=2;const amountWords=x=>money(x)+' ('+words(x)+' Türk Lirası)',safe=x=>escape(x||'Belirtilmedi'),sect=(n,t,body)=>'<h3>'+n+'. '+t+'</h3><p>'+body+'</p>';let html='<div class="paper"><h2>ALIM SATIMA ARACILIK SÖZLEŞMESİ</h2>';
+function saleGenerate(){const f=$('saleForm');if(!f.reportValidity())return false;const sale=savedContract('sale'),d=formData(f),seller=contractPerson(sale,d.seller),buyer=contractPerson(sale,d.buyer),p=property(d.property);if(!seller||!buyer||!p){alert('Satıcı, alıcı ve taşınmaz seçiniz.');return false}if(seller.id===buyer.id){alert('Alıcı ve satıcı farklı kişiler olmalıdır.');return false}const price=parseTL(d.price),sr=2,br=2;const amountWords=x=>money(x)+' ('+words(x)+' Türk Lirası)',safe=x=>escape(x||'Belirtilmedi'),sect=(n,t,body)=>'<h3>'+n+'. '+t+'</h3><p>'+body+'</p>';let html='<div class="paper"><h2>ALIM SATIMA ARACILIK SÖZLEŞMESİ</h2>';
 html+=sect(1,'TARAFLAR VE İŞLETME','<b>SATICI:</b> '+safe(seller.name)+' | T.C./YKN: '+safe(seller.tc)+' | Tel: '+safe(seller.phone)+' | Adres: '+safe(seller.address)+'<br><b>ALICI:</b> '+safe(buyer.name)+' | T.C./YKN: '+safe(buyer.tc)+' | Tel: '+safe(buyer.phone)+' | Adres: '+safe(buyer.address)+'<br><b>ARACILIK İŞLETMESİ:</b> '+safe(d.agency)+' | Yetki Belgesi: '+safe(d.license)+' | Danışman: '+safe(d.agent)+' | Adres: '+safe(d.agencyAddress));
 html+=sect(2,'SÖZLEŞMENİN KONUSU VE HUKUKİ NİTELİĞİ','Bu sözleşme, belirtilen taşınmazın alım satımına aracılık hizmetinin koşullarını ve tarafların yükümlülüklerini düzenler. Bu belge tek başına taşınmaz mülkiyetini devretmez; mülkiyet devri kanunen yetkili makamda yapılacak resmî işlemle tamamlanır.');
 html+=sect(3,'TAŞINMAZ BİLGİLERİ','Tanım: '+safe(p.title)+' | Tür: '+safe(p.type)+'<br>Adres: '+safe(p.address)+' '+safe(p.district)+' / '+safe(p.city)+'<br>Ada: '+safe(p.block)+' | Parsel: '+safe(p.parcel)+' | Bağımsız bölüm: '+safe(p.unit));
@@ -813,7 +905,10 @@ document.querySelectorAll('[data-contract]').forEach(b=>b.addEventListener('clic
 let contractPdfLoading=null,contractPdfBusy=false;
 function loadContractPdf(){if(window.downloadContractPdf)return Promise.resolve();if(contractPdfLoading)return contractPdfLoading;contractPdfLoading=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/contract-pdf.js?v=2';script.onload=()=>resolve();script.onerror=()=>{contractPdfLoading=null;script.remove();reject(new Error('PDF bileşeni yüklenemedi. İnternet bağlantısını kontrol edip tekrar deneyin.'));};document.head.append(script);});return contractPdfLoading;}
 function prepareContract(kind){if(kind==='sale')return saleGenerate()?$('saleOutput'):null;if(!cf.reportValidity())return null;packetGenerate();return $('docOutput').querySelector('.packet-page')?$('docOutput'):null;}
-function currentHousingGuarantorWarnings(){return housingGuarantorWarnings(guarantors.filter(Boolean).map(person).filter(Boolean));}
+function currentHousingGuarantorWarnings(){
+ const lease=savedContract('lease');
+ return housingGuarantorWarnings(guarantors.filter(Boolean).map(id=>contractPerson(lease,id)).filter(Boolean));
+}
 function canExportContract(kind,status){
  if(kind!=='lease'||cf.elements.type.value!=='Konut'||!currentHousingGuarantorWarnings().length)return true;
  status.textContent='PDF için seçili kefillerin T.C. kimlik numarası, telefon ve tebligat adresini tamamlayın.';
@@ -1070,8 +1165,8 @@ function updateContractSaveButtons(){
 function contractArchiveLabel(x){
  const d=x.fields||{},business=x.contractType==='İşyeri',company=business&&d.businessTenantType==='company';
  const type=business?'İşyeri ('+(company?'Şirket':'Şahıs')+')':x.contractType||'Sözleşme';
- const tenant=x.kind==='sale'?person(d.buyer):company?{name:d.companyName}:person(d.tenant);
- const landlord=x.kind==='sale'?person(d.seller):person(d.landlord),p=property(d.property);
+ const tenant=x.kind==='sale'?contractPerson(x,d.buyer):company?{name:d.companyName}:contractPerson(x,d.tenant);
+ const landlord=contractPerson(x,x.kind==='sale'?d.seller:d.landlord),p=property(d.property);
  return type+' · '+(tenant?.name||'Kişi kaydı yok')+' / '+(landlord?.name||'Kişi kaydı yok')+(p?' · '+p.title:'');
 }
 function renderContractArchive(){
@@ -1086,16 +1181,17 @@ async function saveContractDraft(kind,{automatic=false,renderedHtml=null}={}){
  if(saving)throw new Error('Başka bir kayıt işlemi devam ediyor.');
  const f=currentContractForm(kind), status=$('contractArchiveStatus');
  if(!f.reportValidity()){status.textContent='Önce sözleşmenin zorunlu alanlarını doldurun.';return false;}
- const d=formData(f),type=currentContractType(kind);
+ const d=formData(f),type=currentContractType(kind),saved=savedContract(kind);
+ const lookup=id=>contractPerson(saved,id);
  if(!property(d.property)){status.textContent='Taşınmaz kaydını seçiniz.';return false;}
  if(kind==='sale'){
-  if(!person(d.seller)||!person(d.buyer)||d.seller===d.buyer){status.textContent='Geçerli alıcı ve satıcı seçiniz.';return false;}
+  if(!lookup(d.seller)||!lookup(d.buyer)||d.seller===d.buyer){status.textContent='Geçerli alıcı ve satıcı seçiniz.';return false;}
  }else{
   const company=type==='İşyeri'&&d.businessTenantType==='company';
-  if(!person(d.landlord)||(company?!d.companyName?.trim():!person(d.tenant))){
+  if(!lookup(d.landlord)||(company?!d.companyName?.trim():!lookup(d.tenant))){
    status.textContent=company?'Kiraya vereni seçin ve şirket unvanını yazın.':'Kiraya veren ve kiracı seçiniz.';return false;
   }
-  if(guarantors.filter(Boolean).some(id=>!person(id))){status.textContent='Seçilen kefil kayıtları bulunamadı.';return false;}
+  if(guarantors.filter(Boolean).some(id=>!lookup(id))){status.textContent='Seçilen kefil kayıtları bulunamadı.';return false;}
  }
  // Her başarılı kayıtta PDF'nin değişmeyecek görüntüsü de arşive alınır.
  // Sonradan değişen kişi/taşınmaz kayıtları eski belgenin PDF'sini değiştiremez.
@@ -1120,6 +1216,10 @@ async function saveContractDraft(kind,{automatic=false,renderedHtml=null}={}){
  }
  const id=prior?.id||newRecordId(),now=new Date().toISOString();
  const record={...(prior||{}),id,archiveFormat:contractArchiveFormat,kind,contractType:type,fields:d,renderedHtml,guarantors:kind==='sale'?[]:guarantors.filter(Boolean),createdAt:prior?.createdAt||now,updatedAt:now};
+ if(record.removedPeople){
+  record.removedPeople=contractSnapshots(record).filter(p=>p&&contractUsesPerson(record,p));
+  if(!record.removedPeople.length)delete record.removedPeople;
+ }
  if(type==='Konut')record.housingGuarantorWarnings=currentHousingGuarantorWarnings();
  const index=db.contracts.findIndex(x=>x.id===id);
  if(index>=0)db.contracts[index]=record;else db.contracts.push(record);
@@ -1139,9 +1239,9 @@ function openArchivedContract(x){
  chooseContract(kind);
  editingContractId=x.id;
  const f=currentContractForm(x.kind),d=x.fields||{};
- if(x.kind==='sale')saleRefresh(d);
+ if(x.kind==='sale')saleRefresh(x);
  if(x.kind==='lease'){
-  refreshLeasePeople(d);
+  refreshLeasePeople(x);
   refreshGuarantor();
   const savedDay=String(d.paymentDay||'').trim();
   const payment=savedDay||d.payment?.trim()||'';
@@ -1214,17 +1314,18 @@ if(!Array.isArray(db.requests))db.requests=[];
 let editingRequest=null;
 function requestPeople(){
  const field=$('requestForm').elements.personId;
- const saved=db.requests.find(r=>r.id===editingRequest)?.personId;
- field.innerHTML=personOptions(field.value,'Kayıtlı kişi seçiniz',{saved});
+ const saved=db.requests.find(r=>r.id===editingRequest);
+ field.required=!saved?.removedPersonName;
+ field.innerHTML=personOptions(field.value,saved?.removedPersonName?saved.removedPersonName+' (silinen kişi)':'Kayıtlı kişi seçiniz',{saved:saved?.personId});
 }
-function renderRequests(){requestPeople();const el=$('requestList');if(!db.requests.length){el.innerHTML='<p class="hint">Henüz talep kaydedilmedi.</p>';return}el.innerHTML=db.requests.map(r=>{const p=person(r.personId);return '<div class="summary" style="margin-bottom:12px"><b>'+escape(p?.name||'Kişi kaydı bulunamadı')+'</b> — '+escape(r.purpose)+' / '+escape(r.type)+'<br>'+escape([r.location,r.area,r.rooms,r.floor,r.size].filter(Boolean).join(' · '))+'<br>Bütçe: '+(r.minBudget?escape(groupTL(r.minBudget)):'—')+' – '+(r.maxBudget?escape(groupTL(r.maxBudget)):'—')+' TL · '+escape(r.status)+'<br>'+escape(r.notes||'')+'<div class="actions noprint"><button type="button" class="secondary" data-edit-request="'+escape(r.id)+'">Düzenle</button><button type="button" class="secondary" data-delete-request="'+escape(r.id)+'">Sil</button></div></div>'}).join('')}
+function renderRequests(){requestPeople();const el=$('requestList');if(!db.requests.length){el.innerHTML='<p class="hint">Henüz talep kaydedilmedi.</p>';return}el.innerHTML=db.requests.map(r=>{const p=person(r.personId);return '<div class="summary" style="margin-bottom:12px"><b>'+escape(p?.name||r.removedPersonName||'Kişi kaydı bulunamadı')+'</b> — '+escape(r.purpose)+' / '+escape(r.type)+'<br>'+escape([r.location,r.area,r.rooms,r.floor,r.size].filter(Boolean).join(' · '))+'<br>Bütçe: '+(r.minBudget?escape(groupTL(r.minBudget)):'—')+' – '+(r.maxBudget?escape(groupTL(r.maxBudget)):'—')+' TL · '+escape(r.status)+'<br>'+escape(r.notes||'')+'<div class="actions noprint"><button type="button" class="secondary" data-edit-request="'+escape(r.id)+'">Düzenle</button><button type="button" class="secondary" data-delete-request="'+escape(r.id)+'">Sil</button></div></div>'}).join('')}
 const requestStatus=document.createElement('p');requestStatus.id='requestSaveStatus';requestStatus.setAttribute('role','status');requestStatus.setAttribute('aria-live','polite');$('requestForm').after(requestStatus);
 function requestMode(){const editing=!!editingRequest;$('requestForm').querySelector('button[type="submit"]').textContent=editing?'Değişiklikleri kaydet':'Talebi kaydet';$('requestReset').textContent=editing?'Düzenlemeyi iptal et':'Yeni talep';}
 function resetRequest(){editingRequest=null;$('requestForm').reset();requestPeople();requestMode();}
-$('requestForm').addEventListener('submit',async e=>{e.preventDefault();if(saving)return;const f=e.currentTarget;if(!f.reportValidity())return;const d=formData(f);if(!person(d.personId)){requestStatus.textContent='Kayıtlı talep sahibini seçiniz.';return;}
+$('requestForm').addEventListener('submit',async e=>{e.preventDefault();if(saving)return;const f=e.currentTarget;if(!f.reportValidity())return;const d=formData(f);if(d.personId&&!person(d.personId)){requestStatus.textContent='Kayıtlı talep sahibini seçiniz.';return;}
 if(d.minBudget&&d.maxBudget&&parseTL(d.minBudget)>parseTL(d.maxBudget)){requestStatus.textContent='En düşük bütçe, en yüksek bütçeden büyük olamaz.';return;}
 const wasEditing=!!editingRequest,i=db.requests.findIndex(x=>x.id===editingRequest);if(wasEditing&&i<0){requestStatus.textContent='Düzenlenen talep bulunamadı. Yeni talep düğmesine basın.';return;}
-const item={...(i>=0?db.requests[i]:{}),...d,id:editingRequest||newRecordId()};if(i>=0)db.requests[i]=item;else db.requests.push(item);requestStatus.textContent='Kaydediliyor…';
+const item={...(i>=0?db.requests[i]:{}),...d,id:editingRequest||newRecordId()};if(item.personId)delete item.removedPersonName;if(i>=0)db.requests[i]=item;else db.requests.push(item);requestStatus.textContent='Kaydediliyor…';
 try{await save();resetRequest();renderRequests();requestStatus.textContent=wasEditing?'Talep güncellendi.':'Talep kaydedildi; aşağıdaki listede görebilirsiniz.';}catch(err){requestStatus.textContent='Kaydedilemedi. Bilgileriniz formda duruyor. '+err.message;}});
 $('requestReset').onclick=()=>{resetRequest();requestStatus.textContent='Yeni talep ekleyebilirsiniz.';};
 $('requestList').onclick=async e=>{if(saving)return;const edit=e.target.closest('[data-edit-request]'),del=e.target.closest('[data-delete-request]');if(edit){const r=db.requests.find(x=>x.id===edit.dataset.editRequest);if(!r)return;editingRequest=r.id;const f=$('requestForm');f.reset();requestPeople();for(const [k,v]of Object.entries(r)){const field=f.elements.namedItem(k);if(field&&'value' in field)field.value=v;}requestMode();requestStatus.textContent='Talep düzenleniyor. Değişiklikleri kaydet aynı kaydı günceller.';f.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -1236,16 +1337,21 @@ const documentTypes={portfolio:'Portföy Yetkilendirme Sözleşmesi',showing:'Ta
 let selectedDocumentType=null,editingDocumentId=null;
 function refreshDocumentChoices(){
  const f=$('documentForm');if(!f)return;
- const saved=db.documents.find(d=>d.id===editingDocumentId)?.person;
- f.elements.person.innerHTML=personOptions(f.elements.person.value,'Kişi seçiniz',{saved});
+ const saved=db.documents.find(d=>d.id===editingDocumentId);
+ const previous=saved?.removedPerson;
+ f.elements.person.innerHTML=personOptions(f.elements.person.value,previous?previous.name+' (silinen kişi)':'Kişi seçiniz',{saved:saved?.person});
  f.elements.property.innerHTML=options(db.properties,f.elements.property.value,'Taşınmaz seçiniz');
 }
-function renderDocumentList(){db.documents=db.documents||[];const target=$('documentList');target.innerHTML=db.documents.length?db.documents.map(x=>'<div class="record"><div><b>'+escape(documentTypes[x.type]||x.type)+'</b><small>'+escape((person(x.person)||{}).name||'Kişi belirtilmedi')+' · '+escape((property(x.property)||{}).title||'Taşınmaz belirtilmedi')+' · '+escape(x.status||'Taslak')+'</small></div><div class="actions"><button type="button" class="secondary" data-doc-edit="'+escape(x.id)+'">Düzenle</button><button type="button" class="secondary" data-doc-delete="'+escape(x.id)+'">Sil</button></div></div>').join(''):'<p class="hint">Henüz belge taslağı kaydedilmedi.</p>'}
+function selectedDocumentPerson(){
+ const id=$('documentForm').elements.person.value;
+ return id?person(id):db.documents.find(d=>d.id===editingDocumentId)?.removedPerson;
+}
+function renderDocumentList(){db.documents=db.documents||[];const target=$('documentList');target.innerHTML=db.documents.length?db.documents.map(x=>'<div class="record"><div><b>'+escape(documentTypes[x.type]||x.type)+'</b><small>'+escape(person(x.person)?.name||x.removedPerson?.name||'Kişi belirtilmedi')+' · '+escape((property(x.property)||{}).title||'Taşınmaz belirtilmedi')+' · '+escape(x.status||'Taslak')+'</small></div><div class="actions"><button type="button" class="secondary" data-doc-edit="'+escape(x.id)+'">Düzenle</button><button type="button" class="secondary" data-doc-delete="'+escape(x.id)+'">Sil</button></div></div>').join(''):'<p class="hint">Henüz belge taslağı kaydedilmedi.</p>'}
 function openDocument(type,id){selectedDocumentType=type;editingDocumentId=id||null;$('documentChooser').classList.add('hidden');$('documentEditor').classList.remove('hidden');$('documentTitle').textContent=documentTypes[type];const f=$('documentForm');f.reset();refreshDocumentChoices();if(id){const x=(db.documents||[]).find(d=>d.id===id);if(x)for(const k of ['person','property','date','status','body','notes'])f.elements[k].value=x[k]||'';}else f.elements.date.value=new Date().toISOString().slice(0,10)}
 document.querySelectorAll('[data-document]').forEach(b=>b.addEventListener('click',()=>openDocument(b.dataset.document)));
 $('documentBack').addEventListener('click',()=>{$('documentEditor').classList.add('hidden');$('documentChooser').classList.remove('hidden')});
 $('documentReset').addEventListener('click',()=>openDocument(selectedDocumentType));
-$('documentForm').addEventListener('submit',async e=>{e.preventDefault();db.documents=db.documents||[];const d=formData(e.currentTarget);d.details=Object.fromEntries([...e.currentTarget.querySelectorAll('[data-doc-label]')].map(el=>[el.dataset.docLabel,el.value]));if(editingDocumentId){const i=db.documents.findIndex(x=>x.id===editingDocumentId);if(i>=0)db.documents[i]={...db.documents[i],...d}}else{db.documents.push({id:newRecordId(),type:selectedDocumentType,...d})}await save();if(!editingDocumentId)editingDocumentId=db.documents[db.documents.length-1].id;renderDocumentList();$('documentFieldStatus').textContent='Belge kaydedildi. Listeden tekrar açıp düzenleyebilirsiniz.'});
+$('documentForm').addEventListener('submit',async e=>{e.preventDefault();db.documents=db.documents||[];const d=formData(e.currentTarget);d.details=Object.fromEntries([...e.currentTarget.querySelectorAll('[data-doc-label]')].map(el=>[el.dataset.docLabel,el.value]));if(editingDocumentId){const i=db.documents.findIndex(x=>x.id===editingDocumentId);if(i>=0){db.documents[i]={...db.documents[i],...d};if(d.person)delete db.documents[i].removedPerson;}}else{db.documents.push({id:newRecordId(),type:selectedDocumentType,...d})}await save();if(!editingDocumentId)editingDocumentId=db.documents[db.documents.length-1].id;renderDocumentList();$('documentFieldStatus').textContent='Belge kaydedildi. Listeden tekrar açıp düzenleyebilirsiniz.'});
 $('documentList').addEventListener('click',async e=>{const edit=e.target.closest('[data-doc-edit]'),del=e.target.closest('[data-doc-delete]');if(edit){const x=(db.documents||[]).find(d=>d.id===edit.dataset.docEdit);if(x)openDocument(x.type,x.id)}if(del&&confirm('Bu taslak silinsin mi?')){db.documents=(db.documents||[]).filter(d=>d.id!==del.dataset.docDelete);await save();renderDocumentList()}});
 document.querySelector('[data-tab="documents"]').addEventListener('click',()=>{refreshDocumentChoices();renderDocumentList()});
 
@@ -1260,7 +1366,7 @@ const getType=()=>{const names={portfolio:'Portföy Yetkilendirme',showing:'Taş
 const sectionFields={portfolio:['5. Ek hükümler'],showing:[],delivery:['2. Demirbaş dökümü','3. Mevcut hasar ve eksikler'],return:['4. Açıklamalar ve ihtirazi kayıtlar']};
 function signatureLine(line){return /imza(?:sı)?\s*:/.test(line.toLocaleLowerCase('tr-TR'));}
 function filledTemplate(key){
- const p=person(form.elements.person.value)||{},t=property(form.elements.property.value)||{},owner=person(t.owner)||{};
+ const p=selectedDocumentPerson()||{},t=property(form.elements.property.value)||{},owner=person(t.owner)||{};
  const date=displayDate(form.elements.date.value),agency=agencyDefaults;
  const values={
  'Tarih ve yer':date,'Tarih, saat ve yer':date,'Gösterim tarihi ve saati':date,
@@ -1304,7 +1410,7 @@ reloadText.addEventListener('click',()=>{if(form.elements.body.value.trim()&&for
 function e(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById('documentPrintPdf').addEventListener('click',()=>{document.body.classList.remove('printing-contract');$('contractPrintOnly')?.remove();
  const key=getType();if(!key)return;
- const p=person(form.elements.person.value)?.name||form.elements.person.selectedOptions[0]?.textContent||'';
+ const p=selectedDocumentPerson()?.name||form.elements.person.selectedOptions[0]?.textContent||'';
  const property=form.elements.property.selectedOptions[0]?.textContent||'';
  const body=form.elements.body.value.trim()||filledTemplate(key);
  const node=document.getElementById('documentPrintOnly')||document.createElement('section');node.id='documentPrintOnly';node.className='document-print-only';
@@ -1322,7 +1428,7 @@ document.getElementById('documentPrintPdf').addEventListener('click',()=>{docume
 });
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing-document'));
 const pdfButton=document.createElement('button');pdfButton.type='button';pdfButton.textContent='PDF indir';pdfButton.id='documentDownloadPdf';document.getElementById('documentPrintPdf').before(pdfButton);
-pdfButton.addEventListener('click',async()=>{if(!form.elements.person.value||!form.elements.property.value||!form.elements.date.value){$('documentFieldStatus').textContent='PDF için kişi, taşınmaz ve belge tarihini seçin.';return;}pdfButton.disabled=true;$('documentFieldStatus').textContent='PDF hazırlanıyor…';try{const response=await fetch('/api/document-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title.textContent,body:form.elements.body.value,notes:form.elements.notes.value,date:form.elements.date.value})});if(!response.ok){const problem=await response.json();throw new Error(problem.error||'PDF oluşturulamadı.');}const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='RSM-EMLAK-'+getType()+'-'+form.elements.date.value+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('documentFieldStatus').textContent='PDF hazır; indirme başlatıldı. Belgedeki değişiklikleri saklamak için Belgeyi kaydet düğmesini kullanın.';}catch(err){$('documentFieldStatus').textContent=err.message;}finally{pdfButton.disabled=false;}});
+pdfButton.addEventListener('click',async()=>{if(!selectedDocumentPerson()||!form.elements.property.value||!form.elements.date.value){$('documentFieldStatus').textContent='PDF için kişi, taşınmaz ve belge tarihini seçin.';return;}pdfButton.disabled=true;$('documentFieldStatus').textContent='PDF hazırlanıyor…';try{const response=await fetch('/api/document-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title.textContent,body:form.elements.body.value,notes:form.elements.notes.value,date:form.elements.date.value})});if(!response.ok){const problem=await response.json();throw new Error(problem.error||'PDF oluşturulamadı.');}const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='RSM-EMLAK-'+getType()+'-'+form.elements.date.value+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('documentFieldStatus').textContent='PDF hazır; indirme başlatıldı. Belgedeki değişiklikleri saklamak için Belgeyi kaydet düğmesini kullanın.';}catch(err){$('documentFieldStatus').textContent=err.message;}finally{pdfButton.disabled=false;}});
 
 })();
 
