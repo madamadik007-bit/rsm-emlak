@@ -215,8 +215,8 @@ body:has(#contractForm select[name="type"] option[value="Konut"]:checked) .busin
 <label>Elektrik sayaç bilgisi (numara / endeks) <input name="businessElectricNo"></label>
 <label>Su sayaç bilgisi (numara / endeks) <input name="businessWaterNo"></label>
 <label>Doğalgaz sayaç bilgisi (numara / endeks) <input name="businessGasNo"></label>
-<label>Demirbaş listesi <textarea name="fixtures" rows="6"></textarea></label>
-<p class="hint">Her demirbaşı ayrı satıra yazın. Adet ve açıklamayı aynı satıra ekleyebilirsiniz.</p>
+<label>Demirbaş listesi <textarea name="fixtures" rows="8"></textarea></label>
+<p class="hint">Standart listeyi düzenleyebilir, ek demirbaşları ayrı satırlara yazabilirsiniz.</p>
 </fieldset>
 <fieldset class="full hidden" id="housingFixtures"><legend>Teslim edilen demirbaşlar (EK-1)</legend>
 <label>Demirbaş listesi<textarea name="housingFixtureList" rows="10" aria-describedby="housingFixtureHelp"></textarea></label>
@@ -557,13 +557,24 @@ const fixedHousingFixtures=[
  'Mutfak dolapları','Mutfak tezgâhı','Evye',
  'Prizler ve elektrik anahtarları','Sigorta panosu','Kalorifer petekleri'
 ];
+const fixedBusinessFixtures=[
+ 'Giriş kapısı','Kapı kolları ve kilitler','Armatürler ve musluklar','Lavabolar',
+ 'Klozet ve rezervuar','Evye','Prizler ve elektrik anahtarları','Sigorta panosu'
+];
 let fixturesPropertyId='',suggestedFixtures='';
 function suggestedFixtureText(p){
- if(cf.elements.type.value==='İşyeri')return String(p?.fixtures||'');
- const lines=new Map();
- for(const line of [...fixedHousingFixtures,...housingFixtureLines(p?.fixtures)]){
-  lines.set(line.toLocaleLowerCase('tr-TR'),line);
+ const business=cf.elements.type.value==='İşyeri';
+ const defaults=business?fixedBusinessFixtures:fixedHousingFixtures;
+ const keyFor=line=>line.toLocaleLowerCase('tr-TR');
+ const saved=housingFixtureLines(p?.fixtures);
+ const lines=new Map(defaults.map(line=>[keyFor(line),line]));
+ if(business){
+  for(const line of saved){
+   const [name,detail]=keyFor(line).split(/\s*·\s*|\s+[-–—]\s+|:\s+/,2);
+   if(detail)lines.delete(name.trim());
+  }
  }
+ for(const line of saved)lines.set(keyFor(line),line);
  return [...lines.values()].join('\n');
 }
 function leaseFixtureField(){
