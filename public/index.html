@@ -969,7 +969,7 @@ function savedContractPdfFilename(x){
 async function downloadSavedContractPdf(record,status,{print=false,printWindow=null}={}){
  // PDF için arşive kaydedilmiş HTML kullanılır, kişi/taşınmaz verilerinden yeniden hesaplanmaz.
  if(!record?.renderedHtml){
-  status.textContent='Bu eski kaydın sabit PDF örneği henüz oluşturulmamış. Düzenle → Değişiklikleri kaydet yaptıktan sonra arşivden PDF indirebilirsiniz.';
+  status.textContent='Bu eski kaydın PDF çıktısı henüz oluşturulmamış. Düzenle → Değişiklikleri kaydet adımlarından sonra PDF indirebilirsiniz.';
   return false;
  }
  if(record.housingGuarantorWarnings?.length){
@@ -1064,7 +1064,7 @@ for(const kind of ['lease','sale']){
     return;
    }
    const record=archivedContracts().find(x=>x.id===editingContractId&&x.kind===kind);
-   if(!record)throw new Error('Kaydedilen sözleşme arşivde bulunamadı.');
+   if(!record)throw new Error('Kaydedilen sözleşme bulunamadı.');
    status.textContent='Kaydedilen sözleşmenin PDF dosyası hazırlanıyor…';
    await downloadSavedContractPdf(record,status);
   }catch(err){status.textContent='PDF indirilemedi: '+err.message;}
@@ -1266,7 +1266,7 @@ async function saveContractDraft(kind,{automatic=false,renderedHtml=null}={}){
   editingContractId=id;
   updateContractSaveButtons();
   renderContractArchive();
-  status.textContent=(prior?'Sözleşme güncellendi.':'Sözleşme arşive kaydedildi.')+(automatic?' PDF için hazır.':' Düzenle/PDF indir/Sil işlemleri listede.');
+  status.textContent=(prior?'Sözleşme güncellendi.':'Sözleşme kaydedildi.')+(automatic?' PDF için hazır.':' Düzenle/PDF indir/Sil işlemleri listede.');
   return true;
  }catch(err){status.textContent='Sözleşme kaydedilemedi: '+err.message;throw err;}
 }
@@ -1313,7 +1313,7 @@ function openArchivedContract(x){
  if(x.kind==='sale')updateFinanceOrg();
  else{if(!d.contractDate)cf.elements.contractDate.value='';cf.elements.type.value=kind;cf.elements.type.dispatchEvent(new Event('change'));guarantors=Array.isArray(x.guarantors)?x.guarantors.filter(Boolean):[];refreshGuarantor();updateCalculation();}
  updateContractSaveButtons();
- $('contractArchiveStatus').textContent=(x.kind!=='sale'&&!d.contractDate?'Eski arşiv kaydında sözleşme tarihi bulunmuyor. Gerçek imza tarihini seçip değişiklikleri kaydedin. ':'')+'Arşiv kaydı düzenlemeye açıldı. Değişiklikleri kaydet aynı kaydı günceller.';
+ $('contractArchiveStatus').textContent=(x.kind!=='sale'&&!d.contractDate?'Eski sözleşme kaydında imza tarihi bulunmuyor. Gerçek imza tarihini seçip değişiklikleri kaydedin. ':'')+'Sözleşme düzenlemeye açıldı. Değişiklikleri kaydet aynı kaydı günceller.';
  f.scrollIntoView({behavior:'smooth',block:'start'});
  return true;
 }
@@ -1360,9 +1360,9 @@ $('contractArchive').onclick=async e=>{
  if(archivePdf){
   contractPdfBusy=true;
   const status=$('contractArchiveStatus');
-  status.textContent='Arşivdeki '+contractArchiveLabel(x)+' kaydının PDF dosyası hazırlanıyor…';
+  status.textContent=contractArchiveLabel(x)+' kaydının PDF dosyası hazırlanıyor…';
   try{await downloadSavedContractPdf(x,status);}
-  catch(err){status.textContent='Arşiv PDF indirilemedi: '+err.message;}
+  catch(err){status.textContent='PDF indirilemedi: '+err.message;}
   finally{contractPdfBusy=false;}
   return;
  }
