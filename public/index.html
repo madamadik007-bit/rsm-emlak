@@ -828,8 +828,8 @@ function updateBusinessOptions(){
  const avalOptions=$('leaseAvalOptions');
  avalOptions.querySelector('summary').classList.toggle('hidden',!business);
  if(!business)avalOptions.open=true;
- const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
- cf.elements.contractDate.max=business?today:'';
+ // Allow preparing lease documents before the actual signing date.
+ cf.elements.contractDate.removeAttribute('max');
 }
 for(const name of ['businessTenantType']){
  cf.elements[name].addEventListener('change',()=>{updateBusinessOptions();updateCalculation();});
