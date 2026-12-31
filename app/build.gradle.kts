@@ -6,13 +6,14 @@ android {
     namespace = "tr.com.rsmemlak"
     compileSdk = 35
     defaultConfig {
-        applicationId = "tr.com.rsmemlak"
+        applicationId = "tr.com.rsmemlak.web"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 }
 dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
+    implementation("androidx.browser:browser:1.8.0")
 }
